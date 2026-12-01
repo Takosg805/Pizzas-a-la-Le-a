@@ -1,54 +1,25 @@
 (function () {
     "use strict";
 
-    const claveCatalogo = "catalogoAllende";
     const clavePedido = "pedidoAllende";
     const claveConfiguracion = "configuracionAllende";
 
-    const catalogoInicial = [
-        {
-            id: "peperoni",
-            nombre: "Peperoni",
-            categoria: "Pizzas",
-            ingredientes: "Salsa de tomate, queso mozzarella, peperoni y un toque de especias.",
-            extras: "Queso extra:20\nPeperoni extra:25",
-            precio: 250,
-            activo: "Disponible",
-            imagen: "images/pizza_peperoni.png"
-        },
-        {
-            id: "hawaiana",
-            nombre: "Hawaiana",
-            categoria: "Pizzas",
-            ingredientes: "Salsa de tomate, queso mozzarella, jamón y piña.",
-            extras: "Queso extra:20\nPiña extra:15",
-            precio: 250,
-            activo: "Disponible",
-            imagen: "images/pizza_hawaiana.png"
-        },
-        {
-            id: "especial-allende",
-            nombre: "Especial Allende",
-            categoria: "Pizzas",
-            ingredientes: "Salsa de tomate, queso mozzarella, jamón, peperoni, champiñones, pimiento morrón, cebolla y aceitunas.",
-            extras: "Queso extra:20\nChampiñones extra:20",
-            precio: 250,
-            activo: "Disponible",
-            imagen: "images/pizza_mexicana.png"
-        }
-    ];
+    // En las páginas de /admin/ las rutas deben subir dos niveles.
+    const rutaBase = window.location.pathname.includes("/admin/") ? "../../" : "";
+    let catalogoCache = [];
 
-    function obtenerCatalogo() {
-        try {
-            const guardado = JSON.parse(localStorage.getItem(claveCatalogo));
-            return Array.isArray(guardado) ? guardado : catalogoInicial;
-        } catch (error) {
-            return catalogoInicial;
-        }
+    function cargarCatalogo() {
+        return fetch(rutaBase + "api/menu.php")
+            .then(function (r) {
+                if (!r.ok) throw new Error("Error al cargar el menú");
+                return r.json();
+            })
+            .then(function (datos) { catalogoCache = Array.isArray(datos) ? datos : []; })
+            .catch(function () { catalogoCache = []; });
     }
 
-    function guardarCatalogo(productos) {
-        localStorage.setItem(claveCatalogo, JSON.stringify(productos));
+    function obtenerCatalogo() {
+        return catalogoCache;
     }
 
     function obtenerPedido() {
@@ -89,33 +60,53 @@
         });
     }
 
+    function escaparHtml(texto) {
+        return String(texto === null || texto === undefined ? "" : texto)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    // Tamaños disponibles de un producto. Una pizza puede tener cualquier combinación
+    // de Chica, Grande y Extragrande (al menos una); cada tamaño lleva su etiqueta.
+    // Pastas y lasaña tienen un solo precio (guardado en precio_chica) y no llevan etiqueta.
+    function tamanosDeProducto(producto) {
+        function tiene(valor) {
+            return valor !== null && valor !== undefined && Number(valor) > 0;
+        }
+        if (producto.categoria !== "Pizzas") {
+            return [{ clave: "unico", etiqueta: "", precio: Number(producto.precio_chica) }];
+        }
+        const lista = [];
+        if (tiene(producto.precio_chica)) lista.push({ clave: "chica", etiqueta: "Chica", precio: Number(producto.precio_chica) });
+        if (tiene(producto.precio_grande)) lista.push({ clave: "grande", etiqueta: "Grande", precio: Number(producto.precio_grande) });
+        if (tiene(producto.precio_extragrande)) lista.push({ clave: "extragrande", etiqueta: "Extragrande", precio: Number(producto.precio_extragrande) });
+        if (lista.length === 0) {
+            return [{ clave: "unico", etiqueta: "", precio: 0 }];
+        }
+        return lista;
+    }
+
+    function textoPrecios(producto) {
+        const tamanos = tamanosDeProducto(producto);
+        if (tamanos.length === 1 && !tamanos[0].etiqueta) return convertirDineroImporte(tamanos[0].precio);
+        return tamanos.map(function (tamano) {
+            return tamano.etiqueta + ": " + convertirDineroImporte(tamano.precio);
+        }).join("<br>");
+    }
+
+    function claveDeItem(item) {
+        return item.clave || item.id;
+    }
+
     function rutaImagen(producto) {
         if (producto.imagen) {
             if (producto.imagen.startsWith("data:")) return producto.imagen;
-            if (window.location.pathname.includes("/admin/")) return "../../" + producto.imagen;
+            return rutaBase + producto.imagen;
         }
-        return "images/pizza_peperoni.png";
-    }
-
-    function escaparPdf(texto) {
-        return String(texto).replace(/[^\x20-\x7EáéíóúÁÉÍÓÚñÑ]/g, "").replace(/([\\()])/g, "\\$1");
-    }
-
-    function dividirTexto(texto, longitud) {
-        const palabras = String(texto).split(/\s+/);
-        const lineas = [];
-        let lineaActual = "";
-
-        palabras.forEach(function (palabra) {
-            if ((lineaActual + " " + palabra).trim().length <= longitud) {
-                lineaActual = (lineaActual + " " + palabra).trim();
-            } else {
-                if (lineaActual) lineas.push(lineaActual);
-                lineaActual = palabra;
-            }
-        });
-        if (lineaActual) lineas.push(lineaActual);
-        return lineas;
+        return rutaBase + "images/pizza_peperoni.png";
     }
 
     function descargarPdfPizzas() {
@@ -187,6 +178,7 @@
                     const posicionTarjeta = indice % 3;
                     const yTarjeta = 132 + posicionTarjeta * 190;
                     const pizza = pizzas[indice];
+                    const tamanos = tamanosDeProducto(pizza);
 
                     documento.setDrawColor(216, 200, 184);
                     documento.setFillColor(255, 255, 255);
@@ -210,15 +202,29 @@
                     documento.setFont("helvetica", "bold");
                     documento.setFontSize(17);
                     documento.text(pizza.nombre, 218, yTarjeta + 34);
-                    documento.setTextColor(184, 59, 43);
-                    documento.setFontSize(15);
-                    documento.text(convertirDineroImporte(pizza.precio), 550, yTarjeta + 34, { align: "right" });
+
+                    const conEtiquetas = tamanos.some(function (t) { return t.etiqueta; });
+                    if (!conEtiquetas) {
+                        documento.setTextColor(184, 59, 43);
+                        documento.setFontSize(15);
+                        documento.text(convertirDineroImporte(tamanos[0].precio), 550, yTarjeta + 34, { align: "right" });
+                    }
 
                     documento.setTextColor(98, 90, 82);
                     documento.setFont("helvetica", "normal");
                     documento.setFontSize(10);
                     const lineasIngredientes = documento.splitTextToSize(pizza.ingredientes, 336);
-                    documento.text(lineasIngredientes.slice(0, 5), 218, yTarjeta + 58);
+                    documento.text(lineasIngredientes.slice(0, conEtiquetas ? 4 : 5), 218, yTarjeta + 58);
+
+                    if (conEtiquetas) {
+                        documento.setTextColor(184, 59, 43);
+                        documento.setFont("helvetica", "bold");
+                        documento.setFontSize(10);
+                        const lineaPrecios = tamanos.map(function (tamano) {
+                            return tamano.etiqueta + " " + convertirDineroImporte(tamano.precio);
+                        }).join("  |  ");
+                        documento.text(lineaPrecios, 218, yTarjeta + 122);
+                    }
 
                     documento.setTextColor(184, 59, 43);
                     documento.setFont("helvetica", "bold");
@@ -250,12 +256,24 @@
             }
 
             contenedor.innerHTML = productos.map(function (producto) {
+                const tamanos = tamanosDeProducto(producto);
+                let selector = "";
+                if (tamanos.length > 1) {
+                    selector = '<label class="small" style="display:block;margin-top:10px">Tamaño' +
+                        '<select class="selector-tamano" style="display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #d8c8b8;border-radius:6px;font:inherit;background:#fff">' +
+                        tamanos.map(function (tamano) {
+                            return '<option value="' + tamano.clave + '">' + tamano.etiqueta + ' - ' + convertirDineroImporte(tamano.precio) + '</option>';
+                        }).join("") +
+                        '</select></label>';
+                } else if (tamanos[0].etiqueta) {
+                    selector = '<p class="small" style="margin-top:10px">Tamaño: ' + tamanos[0].etiqueta + '</p>';
+                }
+
                 return '<article class="contenedor-producto">' +
-                    '<div class="imagenes"><img src="' + rutaImagen(producto).replace(/"/g, "&quot;") + '" alt="' + producto.nombre.replace(/"/g, "&quot;") + '"></div>' +
-                    '<div class="info"><h3>' + producto.nombre + '</h3><p>' + producto.ingredientes + '</p></div>' +
-                    '<div class="product-footer"><span class="price">' + convertirDineroImporte(producto.precio) + '</span>' +
-                    '<button class="text-button" type="button" disabled>Ver extras</button>' +
-                    '<button class="button small boton-agregar" type="button" data-id="' + producto.id + '">Agregar</button></div>' +
+                    '<div class="imagenes"><img src="' + escaparHtml(rutaImagen(producto)) + '" alt="' + escaparHtml(producto.nombre) + '"></div>' +
+                    '<div class="info"><h3>' + escaparHtml(producto.nombre) + '</h3><p>' + escaparHtml(producto.ingredientes) + '</p>' + selector + '</div>' +
+                    '<div class="product-footer"><span class="price">' + convertirDineroImporte(tamanos[0].precio) + '</span>' +
+                    '<button class="button small boton-agregar" type="button" data-id="' + escaparHtml(producto.id) + '">Agregar</button></div>' +
                     '</article>';
             }).join("");
         }
@@ -273,21 +291,41 @@
             });
         });
 
+        // Al cambiar el tamaño se actualiza el precio mostrado en la tarjeta
+        contenedor.addEventListener("change", function (evento) {
+            const selector = evento.target.closest(".selector-tamano");
+            if (!selector) return;
+            const articulo = selector.closest("article");
+            const boton = articulo.querySelector(".boton-agregar");
+            const producto = obtenerCatalogo().find(function (item) { return item.id === boton.dataset.id; });
+            if (!producto) return;
+            const tamano = tamanosDeProducto(producto).find(function (item) { return item.clave === selector.value; });
+            if (tamano) articulo.querySelector(".price").textContent = convertirDineroImporte(tamano.precio);
+        });
+
         contenedor.addEventListener("click", function (evento) {
             const boton = evento.target.closest(".boton-agregar");
             if (!boton) return;
             const producto = obtenerCatalogo().find(function (item) { return item.id === boton.dataset.id; });
             if (!producto) return;
 
+            const articulo = boton.closest("article");
+            const selector = articulo.querySelector(".selector-tamano");
+            const tamanos = tamanosDeProducto(producto);
+            const elegido = (selector && tamanos.find(function (item) { return item.clave === selector.value; })) || tamanos[0];
+            const clave = producto.id + "|" + elegido.clave;
+
             const pedido = obtenerPedido();
-            const existente = pedido.find(function (item) { return item.id === producto.id; });
+            const existente = pedido.find(function (item) { return claveDeItem(item) === clave; });
             if (existente) {
                 existente.cantidad += 1;
             } else {
                 pedido.push({
                     id: producto.id,
+                    clave: clave,
                     nombre: producto.nombre,
-                    precio: producto.precio,
+                    tamano: elegido.etiqueta,
+                    precio: elegido.precio,
                     imagen: producto.imagen,
                     cantidad: 1
                 });
@@ -317,15 +355,17 @@
             }
 
             contenedor.innerHTML = pedido.map(function (producto) {
-                return '<article class="cart-row" data-id="' + producto.id + '">' +
-                    '<img src="' + rutaImagen(producto).replace(/"/g, "&quot;") + '" alt="' + producto.nombre + '">' +
-                    '<div><h3>' + producto.nombre + '</h3><p class="small">Sin extras</p>' +
+                const nombreCompleto = producto.nombre + (producto.tamano ? " (" + producto.tamano + ")" : "");
+                return '<article class="cart-row" data-clave="' + escaparHtml(claveDeItem(producto)) + '">' +
+                    '<img src="' + escaparHtml(rutaImagen(producto)) + '" alt="' + escaparHtml(producto.nombre) + '">' +
+                    '<div><h3>' + escaparHtml(producto.nombre) + '</h3>' +
+                    (producto.tamano ? '<p class="small">Tamaño: ' + escaparHtml(producto.tamano) + '</p>' : '') +
                     '<div class="summary-line"><strong>' + convertirDineroImporte(producto.precio * producto.cantidad) + '</strong>' +
                     '<span class="small">' + convertirDineroImporte(producto.precio) + ' c/u</span></div>' +
                     '<div class="actions"><div class="quantity">' +
-                    '<button type="button" data-operacion="restar" aria-label="Restar una unidad de ' + producto.nombre + '">−</button>' +
+                    '<button type="button" data-operacion="restar" aria-label="Restar una unidad de ' + escaparHtml(nombreCompleto) + '">−</button>' +
                     '<span>' + producto.cantidad + '</span>' +
-                    '<button type="button" data-operacion="sumar" aria-label="Agregar una unidad de ' + producto.nombre + '">+</button>' +
+                    '<button type="button" data-operacion="sumar" aria-label="Agregar una unidad de ' + escaparHtml(nombreCompleto) + '">+</button>' +
                     '</div><button class="text-button boton-quitar" type="button">Quitar</button></div></div></article>';
             }).join("");
 
@@ -342,13 +382,13 @@
             const fila = evento.target.closest(".cart-row");
             if (!fila) return;
             let pedido = obtenerPedido();
-            const producto = pedido.find(function (item) { return item.id === fila.dataset.id; });
+            const producto = pedido.find(function (item) { return claveDeItem(item) === fila.dataset.clave; });
             if (!producto) return;
 
             if (evento.target.dataset.operacion === "sumar") producto.cantidad += 1;
             if (evento.target.dataset.operacion === "restar") producto.cantidad -= 1;
             if (evento.target.classList.contains("boton-quitar") || producto.cantidad <= 0) {
-                pedido = pedido.filter(function (item) { return item.id !== producto.id; });
+                pedido = pedido.filter(function (item) { return claveDeItem(item) !== claveDeItem(producto); });
             }
             guardarPedido(pedido);
             renderizarPedido();
@@ -428,7 +468,8 @@
                 }
                 mensaje += "\n*Pedido*\n";
                 pedido.forEach(function (producto) {
-                    mensaje += producto.cantidad + " x " + producto.nombre + " - " +
+                    mensaje += producto.cantidad + " x " + producto.nombre +
+                        (producto.tamano ? " (" + producto.tamano + ")" : "") + " - " +
                         convertirDineroImporte(producto.precio * producto.cantidad) + "\n";
                 });
                 mensaje += "\n*Total: " + convertirDineroImporte(total) + "*";
@@ -502,19 +543,34 @@
         if (formulario) {
             const parametros = new URLSearchParams(window.location.search);
             const idEditar = parametros.get("id");
-            let productos = obtenerCatalogo();
-            const productoEditar = productos.find(function (producto) { return producto.id === idEditar; });
+            const productoEditar = obtenerCatalogo().find(function (producto) { return producto.id === idEditar; });
 
             if (productoEditar) {
                 document.querySelector("h1").textContent = "Editar producto";
                 document.getElementById("nombre").value = productoEditar.nombre;
                 document.getElementById("categoria").value = productoEditar.categoria;
                 document.getElementById("ingredientes").value = productoEditar.ingredientes;
-                document.getElementById("extras").value = productoEditar.extras || "";
-                document.getElementById("precio").value = productoEditar.precio;
+                document.getElementById("precio-chica").value = productoEditar.precio_chica || "";
+                document.getElementById("precio-grande").value = productoEditar.precio_grande || "";
+                document.getElementById("precio-extragrande").value = productoEditar.precio_extragrande || "";
                 document.getElementById("activo").value = productoEditar.activo;
-                if (productoEditar.imagen) document.getElementById("product-preview").src = productoEditar.imagen;
+                document.getElementById("product-preview").src = rutaImagen(productoEditar);
             }
+
+            function actualizarCamposTamano() {
+                const esPizza = document.getElementById("categoria").value === "Pizzas";
+                document.getElementById("campo-precio-grande").style.display = esPizza ? "" : "none";
+                document.getElementById("campo-precio-extragrande").style.display = esPizza ? "" : "none";
+                document.getElementById("nota-tamanos").style.display = esPizza ? "" : "none";
+                document.getElementById("etiqueta-precio").textContent = esPizza ? "Precio Chica (MXN)" : "Precio (MXN)";
+                document.getElementById("precio-chica").required = !esPizza;
+                if (!esPizza) {
+                    document.getElementById("precio-grande").value = "";
+                    document.getElementById("precio-extragrande").value = "";
+                }
+            }
+            document.getElementById("categoria").addEventListener("change", actualizarCamposTamano);
+            actualizarCamposTamano();
 
             document.getElementById("imagen").addEventListener("change", function (evento) {
                 const archivo = evento.target.files[0];
@@ -526,38 +582,51 @@
 
             formulario.addEventListener("submit", function (evento) {
                 evento.preventDefault();
+                const error = document.getElementById("product-form-error");
                 const nombre = document.getElementById("nombre").value.trim();
-                const categoria = document.getElementById("categoria").value;
                 const ingredientes = document.getElementById("ingredientes").value.trim();
-                const extras = document.getElementById("extras").value.trim();
-                const precio = Number(document.getElementById("precio").value);
-                const activo = document.getElementById("activo").value;
-                const imagenActual = document.getElementById("product-preview").src;
-                const imagen = imagenActual.startsWith("data:")
-                    ? imagenActual
-                    : (productoEditar ? productoEditar.imagen : "images/pizza_peperoni.png");
+                const esPizza = document.getElementById("categoria").value === "Pizzas";
+                const precioChica = document.getElementById("precio-chica").value.trim();
+                const precioGrande = document.getElementById("precio-grande").value.trim();
+                const precioExtragrande = document.getElementById("precio-extragrande").value.trim();
+                const archivo = document.getElementById("imagen").files[0];
 
-                if (!nombre || !ingredientes || precio <= 0) {
-                    document.getElementById("product-form-error").textContent = "Completa los datos obligatorios.";
+                if (!nombre || !ingredientes) {
+                    error.textContent = "Completa los datos obligatorios.";
+                    return;
+                }
+                const escritos = esPizza ? [precioChica, precioGrande, precioExtragrande] : [precioChica];
+                if (escritos.every(function (p) { return p === ""; })) {
+                    error.textContent = esPizza ? "Escribe el precio de al menos un tamaño." : "Escribe el precio.";
+                    return;
+                }
+                if (escritos.some(function (p) { return p !== "" && !(Number(p) > 0); })) {
+                    error.textContent = "Los precios deben ser mayores a cero.";
+                    return;
+                }
+                if (archivo && archivo.size > 1048576) {
+                    error.textContent = "La imagen no debe pesar más de 1 MB.";
                     return;
                 }
 
-                if (productoEditar) {
-                    Object.assign(productoEditar, { nombre: nombre, categoria: categoria, ingredientes: ingredientes, extras: extras, precio: precio, activo: activo, imagen: imagen });
-                } else {
-                    productos.push({
-                        id: nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + "-" + Date.now(),
-                        nombre: nombre,
-                        categoria: categoria,
-                        ingredientes: ingredientes,
-                        extras: extras,
-                        precio: precio,
-                        activo: activo,
-                        imagen: imagen
-                    });
-                }
-                guardarCatalogo(productos);
-                window.location.href = "productos.html";
+                const datos = new FormData();
+                if (productoEditar) datos.append("id", productoEditar.id);
+                datos.append("nombre", nombre);
+                datos.append("categoria", document.getElementById("categoria").value);
+                datos.append("ingredientes", ingredientes);
+                datos.append("precio_chica", precioChica);
+                datos.append("precio_grande", precioGrande);
+                datos.append("precio_extragrande", precioExtragrande);
+                datos.append("activo", document.getElementById("activo").value);
+                if (archivo) datos.append("imagen", archivo);
+
+                fetch(rutaBase + "api/guardar_producto.php", { method: "POST", body: datos })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res.ok) window.location.href = "productos.html";
+                        else error.textContent = res.mensaje || "No se pudo guardar.";
+                    })
+                    .catch(function () { error.textContent = "No se pudo conectar con el servidor."; });
             });
         }
 
@@ -565,29 +634,33 @@
         if (tabla) {
             const productos = obtenerCatalogo();
             tabla.innerHTML = productos.map(function (producto) {
-                return '<tr><td><img class="table-thumb" src="' + rutaImagen(producto).replace(/"/g, "&quot;") + '" alt="' + producto.nombre + '"></td>' +
-                    '<td><strong>' + producto.nombre + '</strong><br><small>' + producto.categoria + '</small></td>' +
-                    '<td>' + producto.ingredientes + '</td><td>' + convertirDineroImporte(producto.precio) + '</td>' +
-                    '<td><span class="status">' + producto.activo + '</span></td>' +
+                return '<tr><td><img class="table-thumb" src="' + escaparHtml(rutaImagen(producto)) + '" alt="' + escaparHtml(producto.nombre) + '"></td>' +
+                    '<td><strong>' + escaparHtml(producto.nombre) + '</strong><br><small>' + escaparHtml(producto.categoria) + '</small></td>' +
+                    '<td>' + escaparHtml(producto.ingredientes) + '</td><td>' + textoPrecios(producto) + '</td>' +
+                    '<td><span class="status">' + escaparHtml(producto.activo) + '</span></td>' +
                     '<td><div class="actions"><a class="button outline small" href="producto-formulario.html?id=' + encodeURIComponent(producto.id) + '">Editar</a>' +
-                    '<button class="button ghost small boton-retirar" type="button" data-id="' + producto.id + '">' + (producto.activo === "Retirado" ? "Activar" : "Retirar") + '</button></div></td></tr>';
+                    '<button class="button ghost small boton-retirar" type="button" data-id="' + escaparHtml(producto.id) + '">' + (producto.activo === "Retirado" ? "Activar" : "Retirar") + '</button></div></td></tr>';
             }).join("");
 
             tabla.addEventListener("click", function (evento) {
                 const boton = evento.target.closest(".boton-retirar");
                 if (!boton) return;
-                const productosActualizados = obtenerCatalogo();
-                const producto = productosActualizados.find(function (item) { return item.id === boton.dataset.id; });
-                if (!producto) return;
-                producto.activo = producto.activo === "Retirado" ? "Disponible" : "Retirado";
-                guardarCatalogo(productosActualizados);
-                window.location.reload();
+                const datos = new FormData();
+                datos.append("id", boton.dataset.id);
+                fetch(rutaBase + "api/cambiar_estado.php", { method: "POST", body: datos })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res.ok) window.location.reload();
+                        else alert(res.mensaje || "No se pudo cambiar el estado.");
+                    });
             });
         }
     }
 
-    mostrarCatalogoPublico();
-    mostrarPedido();
-    administrarConfiguracion();
-    administrarCatalogo();
+    cargarCatalogo().then(function () {
+        mostrarCatalogoPublico();
+        mostrarPedido();
+        administrarConfiguracion();
+        administrarCatalogo();
+    });
 })();

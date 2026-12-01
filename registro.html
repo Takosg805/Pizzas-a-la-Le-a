@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="theme-color" content="#171715">
+        <title>Crear cuenta | Allende</title>
+        <link rel="icon" href="images/logo.png">
+        <link rel="stylesheet" href="css/login.css">
+    </head>
+    <body>
+        <a class="skip-link" href="#contenido">Saltar al contenido</a>
+        <header id="site-header" class="site-header">
+            <div class="container header-inner">
+                <button class="brand" id="menu-toggle" type="button" aria-controls="side-menu" aria-expanded="false" aria-label="Abrir menú lateral">
+                    <img src="images/logo.png" alt="Logo de Pizzas a la leña Allende">
+                    <span>
+                        <strong>ALLENDE</strong>
+                        <small>PIZZAS A LA LEÑA</small>
+                    </span>
+                </button>
+                <nav id="public-nav" class="site-nav" aria-label="Principal">
+                    <a href="index.html#inicio">Inicio</a>
+                    <a href="index.html#menu">Menú</a>
+                    <a href="index.html#promociones">Promociones</a>
+                    <a href="index.html#nosotros">Nosotros</a>
+                    <a href="index.html#contacto">Contacto</a>
+                </nav>
+                <div class="header-actions">
+                    <a class="button" href="pedido.html">Pedir ahora</a>
+                </div>
+            </div>
+        </header>
+        <div class="menu-overlay" id="menu-overlay" aria-hidden="true"></div>
+        <aside class="side-menu" id="side-menu" aria-label="Menú principal" aria-hidden="true">
+            <div class="side-menu-header">
+                <span>Menú</span>
+                <button class="side-menu-close" id="menu-close" type="button" aria-label="Cerrar menú lateral">×</button>
+            </div>
+            <nav>
+                <a href="index.html#inicio">Inicio</a>
+                <a href="index.html#menu">Menú</a>
+                <a href="pedido.html">Mi pedido</a>
+                <a href="registro.html">Crear cuenta</a>
+                <a href="login.html">Administrador</a>
+            </nav>
+        </aside>
+        <main id="contenido">
+            <div class="login-wrap">
+                <section class="card login-card">
+                    <h1>Crear cuenta</h1>
+                    <p>Regístrate para hacer tus pedidos más rápido.</p>
+                    <form id="registro-form" method="post">
+                        <div class="field">
+                            <label for="nombre">Nombre completo</label>
+                            <input id="nombre" name="nombre" type="text" required maxlength="100" autocomplete="name" placeholder="Tu nombre">
+                        </div>
+                        <div class="field">
+                            <label for="telefono">Teléfono (10 dígitos)</label>
+                            <input id="telefono" name="telefono" type="tel" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" autocomplete="tel" placeholder="7861234567">
+                        </div>
+                        <div class="field">
+                            <label for="direccion">Dirección de entrega (opcional)</label>
+                            <input id="direccion" name="direccion" type="text" maxlength="250" autocomplete="street-address" placeholder="Calle, número y colonia">
+                        </div>
+                        <div class="field">
+                            <label for="usuario">Usuario</label>
+                            <input id="usuario" name="usuario" type="text" required minlength="4" maxlength="50" autocomplete="username" placeholder="Elige un usuario">
+                        </div>
+                        <div class="field">
+                            <label for="password">Contraseña (mínimo 8 caracteres)</label>
+                            <div class="password-wrap">
+                                <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="Crea una contraseña">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="confirmar">Confirmar contraseña</label>
+                            <div class="password-wrap">
+                                <input id="confirmar" name="confirmar" type="password" required minlength="8" autocomplete="new-password" placeholder="Repite la contraseña">
+                            </div>
+                        </div>
+                        <p id="registro-error" class="form-error" role="alert"></p>
+                        <button class="button full" type="submit">Crear cuenta</button>
+                    </form>
+                    <a href="index.html">← Volver al sitio</a>
+                </section>
+            </div>
+        </main>
+        <footer id="site-footer" class="site-footer">
+            <div class="container footer-inner">
+                <a class="brand" href="index.html">
+                    <img src="images/logo.png" alt="Logo de Pizzas a la leña Allende">
+                    <span>
+                        <strong>ALLENDE</strong>
+                        <small>PIZZAS A LA LEÑA</small>
+                    </span>
+                </a>
+                <div class="actions">
+                    <a href="index.html#contacto">Contacto</a>
+                </div>
+                <p>Pizzas a la leña Allende · Ciudad Hidalgo, Michoacán</p>
+            </div>
+        </footer>
+        <script src="js/catalogo-pedido.js"></script>
+        <script src="js/menu.js"></script>
+        <script src="js/registro.js"></script>
+    </body>
+</html>
