@@ -1,3 +1,3 @@
 <?php
-$conn = new mysqli("localhost", "root", "sistemas", "pizzeria");
+$conn = new mysqli("localhost", "root", "", "pizzeria",3307);
 $conn->set_charset("utf8mb4");
