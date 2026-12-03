@@ -69,29 +69,29 @@
             .replace(/'/g, "&#39;");
     }
 
-    // Tamaños disponibles de un producto. Una pizza puede tener cualquier combinación
-    // de Chica, Grande y Extragrande (al menos una); cada tamaño lleva su etiqueta.
-    // Pastas y lasaña tienen un solo precio (guardado en precio_chica) y no llevan etiqueta.
+    // Tamaños disponibles de un producto: individual (precio), grande y extragrande.
+    // Si no tiene precio grande ni extragrande, es un producto de un solo tamaño.
     function tamanosDeProducto(producto) {
-        function tiene(valor) {
-            return valor !== null && valor !== undefined && Number(valor) > 0;
-        }
+        // Solo las pizzas tienen tamaños; pastas y lasaña tienen un solo precio.
         if (producto.categoria !== "Pizzas") {
-            return [{ clave: "unico", etiqueta: "", precio: Number(producto.precio_chica) }];
+            return [{ clave: "unico", etiqueta: "", precio: Number(producto.precio_individual) }];
         }
-        const lista = [];
-        if (tiene(producto.precio_chica)) lista.push({ clave: "chica", etiqueta: "Chica", precio: Number(producto.precio_chica) });
-        if (tiene(producto.precio_grande)) lista.push({ clave: "grande", etiqueta: "Grande", precio: Number(producto.precio_grande) });
-        if (tiene(producto.precio_extragrande)) lista.push({ clave: "extragrande", etiqueta: "Extragrande", precio: Number(producto.precio_extragrande) });
-        if (lista.length === 0) {
-            return [{ clave: "unico", etiqueta: "", precio: 0 }];
+        const hayGrande = producto.precio_grande !== null && producto.precio_grande !== undefined && Number(producto.precio_grande) > 0;
+        const hayExtragrande = producto.precio_extragrande !== null && producto.precio_extragrande !== undefined && Number(producto.precio_extragrande) > 0;
+
+        if (!hayGrande && !hayExtragrande) {
+            return [{ clave: "unico", etiqueta: "", precio: Number(producto.precio_individual) }];
         }
+
+        const lista = [{ clave: "individual", etiqueta: "Individual", precio: Number(producto.precio_individual) }];
+        if (hayGrande) lista.push({ clave: "grande", etiqueta: "Grande", precio: Number(producto.precio_grande) });
+        if (hayExtragrande) lista.push({ clave: "extragrande", etiqueta: "Extragrande", precio: Number(producto.precio_extragrande) });
         return lista;
     }
 
     function textoPrecios(producto) {
         const tamanos = tamanosDeProducto(producto);
-        if (tamanos.length === 1 && !tamanos[0].etiqueta) return convertirDineroImporte(tamanos[0].precio);
+        if (tamanos.length === 1) return convertirDineroImporte(tamanos[0].precio);
         return tamanos.map(function (tamano) {
             return tamano.etiqueta + ": " + convertirDineroImporte(tamano.precio);
         }).join("<br>");
@@ -203,8 +203,7 @@
                     documento.setFontSize(17);
                     documento.text(pizza.nombre, 218, yTarjeta + 34);
 
-                    const conEtiquetas = tamanos.some(function (t) { return t.etiqueta; });
-                    if (!conEtiquetas) {
+                    if (tamanos.length === 1) {
                         documento.setTextColor(184, 59, 43);
                         documento.setFontSize(15);
                         documento.text(convertirDineroImporte(tamanos[0].precio), 550, yTarjeta + 34, { align: "right" });
@@ -214,9 +213,9 @@
                     documento.setFont("helvetica", "normal");
                     documento.setFontSize(10);
                     const lineasIngredientes = documento.splitTextToSize(pizza.ingredientes, 336);
-                    documento.text(lineasIngredientes.slice(0, conEtiquetas ? 4 : 5), 218, yTarjeta + 58);
+                    documento.text(lineasIngredientes.slice(0, tamanos.length > 1 ? 4 : 5), 218, yTarjeta + 58);
 
-                    if (conEtiquetas) {
+                    if (tamanos.length > 1) {
                         documento.setTextColor(184, 59, 43);
                         documento.setFont("helvetica", "bold");
                         documento.setFontSize(10);
@@ -265,8 +264,6 @@
                             return '<option value="' + tamano.clave + '">' + tamano.etiqueta + ' - ' + convertirDineroImporte(tamano.precio) + '</option>';
                         }).join("") +
                         '</select></label>';
-                } else if (tamanos[0].etiqueta) {
-                    selector = '<p class="small" style="margin-top:10px">Tamaño: ' + tamanos[0].etiqueta + '</p>';
                 }
 
                 return '<article class="contenedor-producto">' +
@@ -550,7 +547,7 @@
                 document.getElementById("nombre").value = productoEditar.nombre;
                 document.getElementById("categoria").value = productoEditar.categoria;
                 document.getElementById("ingredientes").value = productoEditar.ingredientes;
-                document.getElementById("precio-chica").value = productoEditar.precio_chica || "";
+                document.getElementById("precio-individual").value = productoEditar.precio_individual;
                 document.getElementById("precio-grande").value = productoEditar.precio_grande || "";
                 document.getElementById("precio-extragrande").value = productoEditar.precio_extragrande || "";
                 document.getElementById("activo").value = productoEditar.activo;
@@ -562,8 +559,7 @@
                 document.getElementById("campo-precio-grande").style.display = esPizza ? "" : "none";
                 document.getElementById("campo-precio-extragrande").style.display = esPizza ? "" : "none";
                 document.getElementById("nota-tamanos").style.display = esPizza ? "" : "none";
-                document.getElementById("etiqueta-precio").textContent = esPizza ? "Precio Chica (MXN)" : "Precio (MXN)";
-                document.getElementById("precio-chica").required = !esPizza;
+                document.getElementById("etiqueta-precio").textContent = esPizza ? "Precio Individual (MXN)" : "Precio (MXN)";
                 if (!esPizza) {
                     document.getElementById("precio-grande").value = "";
                     document.getElementById("precio-extragrande").value = "";
@@ -585,23 +581,17 @@
                 const error = document.getElementById("product-form-error");
                 const nombre = document.getElementById("nombre").value.trim();
                 const ingredientes = document.getElementById("ingredientes").value.trim();
-                const esPizza = document.getElementById("categoria").value === "Pizzas";
-                const precioChica = document.getElementById("precio-chica").value.trim();
+                const precioIndividual = Number(document.getElementById("precio-individual").value);
                 const precioGrande = document.getElementById("precio-grande").value.trim();
                 const precioExtragrande = document.getElementById("precio-extragrande").value.trim();
                 const archivo = document.getElementById("imagen").files[0];
 
-                if (!nombre || !ingredientes) {
+                if (!nombre || !ingredientes || !(precioIndividual > 0)) {
                     error.textContent = "Completa los datos obligatorios.";
                     return;
                 }
-                const escritos = esPizza ? [precioChica, precioGrande, precioExtragrande] : [precioChica];
-                if (escritos.every(function (p) { return p === ""; })) {
-                    error.textContent = esPizza ? "Escribe el precio de al menos un tamaño." : "Escribe el precio.";
-                    return;
-                }
-                if (escritos.some(function (p) { return p !== "" && !(Number(p) > 0); })) {
-                    error.textContent = "Los precios deben ser mayores a cero.";
+                if ((precioGrande !== "" && !(Number(precioGrande) > 0)) || (precioExtragrande !== "" && !(Number(precioExtragrande) > 0))) {
+                    error.textContent = "Los precios de los tamaños deben ser mayores a cero.";
                     return;
                 }
                 if (archivo && archivo.size > 1048576) {
@@ -614,7 +604,7 @@
                 datos.append("nombre", nombre);
                 datos.append("categoria", document.getElementById("categoria").value);
                 datos.append("ingredientes", ingredientes);
-                datos.append("precio_chica", precioChica);
+                datos.append("precio_individual", precioIndividual);
                 datos.append("precio_grande", precioGrande);
                 datos.append("precio_extragrande", precioExtragrande);
                 datos.append("activo", document.getElementById("activo").value);

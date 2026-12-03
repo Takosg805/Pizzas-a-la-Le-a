@@ -81,11 +81,11 @@
                                     <label for="ingredientes">Ingredientes</label>
                                     <textarea id="ingredientes" name="ingredientes" required="" maxlength="1000"></textarea>
                                 </div>
-                                <p class="small" id="nota-tamanos">Solo las pizzas tienen tamaños. Llena únicamente los tamaños que existan para esta pizza (al menos uno) y deja vacíos los demás.</p>
+                                <p class="small" id="nota-tamanos">Solo las pizzas tienen tamaños. Escribe el precio de cada uno en MXN; deja Grande o Extragrande vacíos si no existe.</p>
                                 <div class="field-row">
                                     <div class="field">
-                                        <label for="precio-chica" id="etiqueta-precio">Precio Chica (MXN)</label>
-                                        <input id="precio-chica" name="precio_chica" type="number" min="0.01" max="99999" step="0.01" value="">
+                                        <label for="precio-individual" id="etiqueta-precio">Precio Individual (MXN)</label>
+                                        <input id="precio-individual" name="precio_individual" type="number" required min="0.01" max="99999" step="0.01" value="">
                                     </div>
                                     <div class="field" id="campo-precio-grande">
                                         <label for="precio-grande">Precio Grande (MXN)</label>

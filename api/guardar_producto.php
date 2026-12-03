@@ -1,9 +1,6 @@
 <?php
 session_start();
 header("Content-Type: application/json; charset=utf-8");
-set_exception_handler(function ($e) {
-    echo json_encode(["ok" => false, "mensaje" => "Error: " . $e->getMessage()]);
-});
 if (!isset($_SESSION["admin"])) {
     http_response_code(401);
     echo json_encode(["ok" => false, "mensaje" => "Inicia sesión como administrador."]);
@@ -15,37 +12,27 @@ $id           = $_POST["id"] ?? "";
 $nombre       = trim($_POST["nombre"] ?? "");
 $categoria    = $_POST["categoria"] ?? "Pizzas";
 $ingredientes = trim($_POST["ingredientes"] ?? "");
+$precioIndividual  = (float)($_POST["precio_individual"] ?? 0);
 $activo       = (($_POST["activo"] ?? "Disponible") === "Retirado") ? 0 : 1;
 
-// Precios por tamaño: vacío = el producto no tiene ese tamaño
-$chicaTexto       = trim($_POST["precio_chica"] ?? "");
+
 $grandeTexto      = trim($_POST["precio_grande"] ?? "");
 $extragrandeTexto = trim($_POST["precio_extragrande"] ?? "");
-$precioChica       = $chicaTexto === "" ? null : (float)$chicaTexto;
 $precioGrande      = $grandeTexto === "" ? null : (float)$grandeTexto;
 $precioExtragrande = $extragrandeTexto === "" ? null : (float)$extragrandeTexto;
 
-// Solo las pizzas tienen tamaños
 if ($categoria !== "Pizzas") {
     $precioGrande = null;
     $precioExtragrande = null;
 }
 
-if ($nombre === "" || $ingredientes === "" || !in_array($categoria, ["Pizzas", "Pastas", "Lasaña"])) {
+if ($nombre === "" || $ingredientes === "" || $precioIndividual <= 0 || !in_array($categoria, ["Pizzas", "Pastas", "Lasaña"])) {
     echo json_encode(["ok" => false, "mensaje" => "Completa los datos obligatorios."]);
     exit;
 }
-// Pastas y lasaña usan un solo precio (precio_chica); las pizzas necesitan al menos un tamaño
-$precios = array_filter([$precioChica, $precioGrande, $precioExtragrande], function ($p) { return $p !== null; });
-if (count($precios) === 0 || ($categoria !== "Pizzas" && $precioChica === null)) {
-    echo json_encode(["ok" => false, "mensaje" => "Escribe el precio del producto."]);
+if (($precioGrande !== null && $precioGrande <= 0) || ($precioExtragrande !== null && $precioExtragrande <= 0)) {
+    echo json_encode(["ok" => false, "mensaje" => "Los precios deben ser mayores a cero."]);
     exit;
-}
-foreach ($precios as $p) {
-    if ($p <= 0) {
-        echo json_encode(["ok" => false, "mensaje" => "Los precios deben ser mayores a cero."]);
-        exit;
-    }
 }
 
 $imagen = null;
@@ -69,19 +56,16 @@ if (!empty($_FILES["imagen"]["tmp_name"])) {
 if ($id !== "") {
     $id = (int)$id;
     if ($imagen) {
-        $stmt = $conn->prepare("UPDATE menu SET nombre=?, categoria=?, ingredientes=?, precio_chica=?, precio_grande=?, precio_extragrande=?, activo=?, imagen=? WHERE id=?");
-        $stmt->bind_param("sssdddisi", $nombre, $categoria, $ingredientes, $precioChica, $precioGrande, $precioExtragrande, $activo, $imagen, $id);
+        $stmt = $conn->prepare("UPDATE menu SET nombre=?, categoria=?, ingredientes=?, precio_individual=?, precio_grande=?, precio_extragrande=?, activo=?, imagen=? WHERE id=?");
+        $stmt->bind_param("sssdddisi", $nombre, $categoria, $ingredientes, $precioIndividual, $precioGrande, $precioExtragrande, $activo, $imagen, $id);
     } else {
-        $stmt = $conn->prepare("UPDATE menu SET nombre=?, categoria=?, ingredientes=?, precio_chica=?, precio_grande=?, precio_extragrande=?, activo=? WHERE id=?");
-        $stmt->bind_param("sssdddii", $nombre, $categoria, $ingredientes, $precioChica, $precioGrande, $precioExtragrande, $activo, $id);
+        $stmt = $conn->prepare("UPDATE menu SET nombre=?, categoria=?, ingredientes=?, precio_individual=?, precio_grande=?, precio_extragrande=?, activo=? WHERE id=?");
+        $stmt->bind_param("sssdddii", $nombre, $categoria, $ingredientes, $precioIndividual, $precioGrande, $precioExtragrande, $activo, $id);
     }
 } else {
     $imagen = $imagen ?? "images/pizza_peperoni.png";
-    $stmt = $conn->prepare("INSERT INTO menu (nombre, categoria, ingredientes, precio_chica, precio_grande, precio_extragrande, activo, imagen) VALUES (?,?,?,?,?,?,?,?)");
-    $stmt->bind_param("sssdddis", $nombre, $categoria, $ingredientes, $precioChica, $precioGrande, $precioExtragrande, $activo, $imagen);
+    $stmt = $conn->prepare("INSERT INTO menu (nombre, categoria, ingredientes, precio_individual, precio_grande, precio_extragrande, activo, imagen) VALUES (?,?,?,?,?,?,?,?)");
+    $stmt->bind_param("sssdddis", $nombre, $categoria, $ingredientes, $precioIndividual, $precioGrande, $precioExtragrande, $activo, $imagen);
 }
-if (!$stmt->execute()) {
-    echo json_encode(["ok" => false, "mensaje" => "Error al guardar: " . $stmt->error]);
-    exit;
-}
+$stmt->execute();
 echo json_encode(["ok" => true]);
