@@ -264,8 +264,6 @@ button, a {
    
 }
 
-<<<<<<< HEAD
-=======
 .brand button,
 button.brand {
     border: 0;
@@ -351,7 +349,6 @@ body.menu-open {
     overflow: hidden;
 }
 
->>>>>>> origin/main
 .brand img {
     height: 78px;
     width: 78px;
