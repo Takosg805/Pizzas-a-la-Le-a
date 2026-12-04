@@ -22,7 +22,9 @@
                 <nav aria-label="Administración">
                     <a href="index.html" class="">
                         <span class="nav-icon" aria-hidden="true">⌂</span>Panel</a>
-                    <a href="productos.html" class="active">
+                    <a href="administradores.html" class="">
+                        <span class="nav-icon" aria-hidden="true">+</span>Añadir Administrador</a>
+                    <a href="productos.html" class="active" aria-current="page">
                         <span class="nav-icon" aria-hidden="true">◫</span>Productos</a>
                     <a href="pedidos.html" class="">
                         <span class="nav-icon" aria-hidden="true">▤</span>Pedidos</a>
@@ -79,17 +81,22 @@
                                     <label for="ingredientes">Ingredientes</label>
                                     <textarea id="ingredientes" name="ingredientes" required="" maxlength="1000"></textarea>
                                 </div>
-                                <div class="field">
-                                    <label for="extras">Extras (opcional)</label>
-                                    <textarea id="extras" name="extras" maxlength="1000" placeholder="Queso extra:20
-Peperoni extra:25"></textarea>
-                                </div>
-                                <p class="small">Un extra por línea: nombre:precio. Los importes deben ser cero o positivos.</p>
+                                <p class="small" id="nota-tamanos">Solo las pizzas tienen tamaños. Escribe el precio de cada uno en MXN; deja Grande o Extragrande vacíos si no existe.</p>
                                 <div class="field-row">
                                     <div class="field">
-                                        <label for="precio">Precio MXN</label>
-                                        <input id="precio" name="precio" type="number" required="" min="0.01" max="99999" step="0.01" value="">
+                                        <label for="precio-individual" id="etiqueta-precio">Precio Individual (MXN)</label>
+                                        <input id="precio-individual" name="precio_individual" type="number" required min="0.01" max="99999" step="0.01" value="">
                                     </div>
+                                    <div class="field" id="campo-precio-grande">
+                                        <label for="precio-grande">Precio Grande (MXN)</label>
+                                        <input id="precio-grande" name="precio_grande" type="number" min="0.01" max="99999" step="0.01" value="">
+                                    </div>
+                                    <div class="field" id="campo-precio-extragrande">
+                                        <label for="precio-extragrande">Precio Extragrande (MXN)</label>
+                                        <input id="precio-extragrande" name="precio_extragrande" type="number" min="0.01" max="99999" step="0.01" value="">
+                                    </div>
+                                </div>
+                                <div class="field-row">
                                     <div class="field">
                                         <label for="activo">Disponibilidad</label>
                                         <select id="activo" name="activo">
