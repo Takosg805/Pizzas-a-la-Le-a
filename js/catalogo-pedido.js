@@ -430,11 +430,17 @@
             });
             actualizarCamposEntrega();
 
-            formulario.addEventListener("submit", function (evento) {
+
+            formulario.addEventListener("submit", async function (evento) {
                 evento.preventDefault();
+
+                const error = document.getElementById("checkout-error");
+                error.textContent = "";
+
                 const pedido = obtenerPedido();
+
                 if (pedido.length === 0) {
-                    document.getElementById("checkout-error").textContent = "Agrega al menos un producto antes de confirmar.";
+                    error.textContent = "Agrega al menos un producto antes de confirmar.";
                     return;
                 }
 
@@ -442,46 +448,114 @@
                 const telefono = document.getElementById("telefono").value.trim();
                 const direccion = document.getElementById("direccion").value.trim();
                 const referencias = document.getElementById("referencias").value.trim();
+
                 const entrega = formulario.querySelector('input[name="entrega"]:checked').value;
                 const pago = formulario.querySelector('input[name="pago"]:checked').value;
-                const configuracion = obtenerConfiguracion();
-                const total = pedido.reduce(function (sumatoria, producto) {
-                    return sumatoria + producto.precio * producto.cantidad;
-                }, 0);
 
-                let mensaje = "*NUEVO PEDIDO - PIZZAS A LA LEÑA ALLENDE*\n\n";
-                mensaje += "*Datos del cliente*\n";
-                mensaje += "Nombre: " + nombre + "\n";
-                mensaje += "Teléfono: " + telefono + "\n";
-                mensaje += "Entrega: " + entrega + "\n";
-                if (entrega === "A domicilio") {
-                    mensaje += "Dirección: " + direccion + "\n";
-                    if (referencias) mensaje += "Referencias: " + referencias + "\n";
-                }
-                mensaje += "Pago: " + pago + "\n";
-                if (pago === "Transferencia") {
-                    mensaje += "Banco: " + (configuracion.bancoTransferencia || "Por configurar") + "\n";
-                    mensaje += "CLABE: " + (configuracion.clabeTransferencia || "Por configurar") + "\n";
-                }
-                mensaje += "\n*Pedido*\n";
-                pedido.forEach(function (producto) {
-                    mensaje += producto.cantidad + " x " + producto.nombre +
-                        (producto.tamano ? " (" + producto.tamano + ")" : "") + " - " +
-                        convertirDineroImporte(producto.precio * producto.cantidad) + "\n";
+                const productos = pedido.map(function (producto) {
+                    return {
+                        id: producto.id,
+                        tamano_clave: producto.clave.split("|").pop(),
+                        cantidad: producto.cantidad
+                    };
                 });
-                mensaje += "\n*Total: " + convertirDineroImporte(total) + "*";
 
-                const numeroVendedor = String(configuracion.whatsappVendedor || "7861249043").replace(/\D/g, "");
-                const numeroWhatsApp = numeroVendedor.length === 10 ? "52" + numeroVendedor : numeroVendedor;
-                const enlaceWhatsApp = "https://wa.me/" + numeroWhatsApp + "?text=" + encodeURIComponent(mensaje);
+                const datosPedido = {
+                    nombre: nombre,
+                    telefono: telefono,
+                    entrega: entrega,
+                    direccion: direccion,
+                    referencias: referencias,
+                    metodo_pago: pago,
+                    productos: productos
+                };
 
-                const modalConfirmacion = document.getElementById("modal-confirmacion");
-                if (modalConfirmacion) {
-                    modalConfirmacion.classList.add("abierta");
-                    modalConfirmacion.setAttribute("aria-hidden", "false");
+                try {
+
+                    const respuesta = await fetch(rutaBase + "api/crear_pedido.php", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(datosPedido)
+                    });
+
+                    const resultado = await respuesta.json();
+
+                    if (!respuesta.ok || !resultado.ok) {
+                        error.textContent = resultado.mensaje || "No se pudo registrar el pedido.";
+                        return;
+                    }
+
+                    const configuracion = obtenerConfiguracion();
+
+                    const total = resultado.total;
+                    const folio = resultado.folio;
+
+                    let mensaje = "*NUEVO PEDIDO - PIZZAS A LA LEÑA ALLENDE*\n\n";
+
+                    mensaje += "*Folio:* " + folio + "\n\n";
+                    mensaje += "*Datos del cliente*\n";
+                    mensaje += "Nombre: " + nombre + "\n";
+                    mensaje += "Teléfono: " + telefono + "\n";
+                    mensaje += "Entrega: " + entrega + "\n";
+
+                    if (entrega === "A domicilio") {
+                        mensaje += "Dirección: " + direccion + "\n";
+
+                        if (referencias) {
+                            mensaje += "Referencias: " + referencias + "\n";
+                        }
+                    }
+
+                    mensaje += "Pago: " + pago + "\n";
+
+                    if (pago === "Transferencia") {
+                        mensaje += "Banco: " +
+                            (configuracion.bancoTransferencia || "Por configurar") + "\n";
+
+                        mensaje += "CLABE: " +
+                            (configuracion.clabeTransferencia || "Por configurar") + "\n";
+                    }
+
+                    mensaje += "\n*Pedido*\n";
+
+                    pedido.forEach(function (producto) {
+                        mensaje += producto.cantidad + " x " + producto.nombre +
+                            (producto.tamano ? " (" + producto.tamano + ")" : "") +
+                            " - " +
+                            convertirDineroImporte(producto.precio * producto.cantidad) +
+                            "\n";
+                    });
+
+                    mensaje += "\n*Total: " + convertirDineroImporte(total) + "*";
+
+                    const numeroVendedor = String(
+                        configuracion.whatsappVendedor || "7861249043"
+                    ).replace(/\D/g, "");
+
+                    const numeroWhatsApp = numeroVendedor.length === 10
+                        ? "52" + numeroVendedor
+                        : numeroVendedor;
+
+                    const enlaceWhatsApp = "https://wa.me/" + numeroWhatsApp +
+                        "?text=" + encodeURIComponent(mensaje);
+
+                    const modalConfirmacion = document.getElementById("modal-confirmacion");
+
+                    if (modalConfirmacion) {
+                        modalConfirmacion.classList.add("abierta");
+                        modalConfirmacion.setAttribute("aria-hidden", "false");
+                    }
+
+                    window.open(enlaceWhatsApp, "_blank", "noopener,noreferrer");
+
+                } catch (errorServidor) {
+                    error.textContent = "No se pudo conectar con el servidor. Intenta nuevamente.";
+                    console.error(errorServidor);
                 }
-                window.open(enlaceWhatsApp, "_blank", "noopener,noreferrer");
             });
+
         }
 
         const botonCerrarModal = document.getElementById("cerrar-modal-confirmacion");
@@ -620,31 +694,98 @@
             });
         }
 
+
         const tabla = document.getElementById("tabla-productos");
+
         if (tabla) {
-            const productos = obtenerCatalogo();
-            tabla.innerHTML = productos.map(function (producto) {
-                return '<tr><td><img class="table-thumb" src="' + escaparHtml(rutaImagen(producto)) + '" alt="' + escaparHtml(producto.nombre) + '"></td>' +
-                    '<td><strong>' + escaparHtml(producto.nombre) + '</strong><br><small>' + escaparHtml(producto.categoria) + '</small></td>' +
-                    '<td>' + escaparHtml(producto.ingredientes) + '</td><td>' + textoPrecios(producto) + '</td>' +
-                    '<td><span class="status">' + escaparHtml(producto.activo) + '</span></td>' +
-                    '<td><div class="actions"><a class="button outline small" href="producto-formulario.html?id=' + encodeURIComponent(producto.id) + '">Editar</a>' +
-                    '<button class="button ghost small boton-retirar" type="button" data-id="' + escaparHtml(producto.id) + '">' + (producto.activo === "Retirado" ? "Activar" : "Retirar") + '</button></div></td></tr>';
-            }).join("");
+            const buscador = document.getElementById("product-search");
+            const filtroCategoria = document.getElementById("product-category");
+            const filtroEstado = document.getElementById("product-status");
+
+            function renderizarTabla() {
+                const texto = buscador.value.trim().toLowerCase();
+                const categoria = filtroCategoria.value;
+                const estado = filtroEstado.value;
+
+                const productosFiltrados = obtenerCatalogo().filter(function (producto) {
+                    const coincideNombre = producto.nombre.toLowerCase().includes(texto);
+
+                    const coincideCategoria =
+                        categoria === "" || producto.categoria === categoria;
+
+                    const coincideEstado =
+                        estado === "all" ||
+                        (estado === "active" && producto.activo !== "Retirado") ||
+                        (estado === "inactive" && producto.activo === "Retirado");
+
+                    return coincideNombre && coincideCategoria && coincideEstado;
+                });
+
+                if (productosFiltrados.length === 0) {
+                    tabla.innerHTML =
+                        '<tr><td colspan="6">No se encontraron productos.</td></tr>';
+                    return;
+                }
+
+                tabla.innerHTML = productosFiltrados.map(function (producto) {
+                    return '<tr>' +
+                        '<td><img class="table-thumb" src="' +
+                        escaparHtml(rutaImagen(producto)) +
+                        '" alt="' + escaparHtml(producto.nombre) + '"></td>' +
+
+                        '<td><strong>' + escaparHtml(producto.nombre) +
+                        '</strong><br><small>' +
+                        escaparHtml(producto.categoria) + '</small></td>' +
+
+                        '<td>' + escaparHtml(producto.ingredientes) + '</td>' +
+
+                        '<td>' + textoPrecios(producto) + '</td>' +
+
+                        '<td><span class="status">' +
+                        escaparHtml(producto.activo) + '</span></td>' +
+
+                        '<td><div class="actions">' +
+                        '<a class="button outline small" href="producto-formulario.html?id=' +
+                        encodeURIComponent(producto.id) + '">Editar</a>' +
+
+                        '<button class="button ghost small boton-retirar" type="button" data-id="' +
+                        escaparHtml(producto.id) + '">' +
+                        (producto.activo === "Retirado" ? "Activar" : "Retirar") +
+                        '</button></div></td>' +
+                        '</tr>';
+                }).join("");
+            }
+
+            buscador.addEventListener("input", renderizarTabla);
+            filtroCategoria.addEventListener("change", renderizarTabla);
+            filtroEstado.addEventListener("change", renderizarTabla);
 
             tabla.addEventListener("click", function (evento) {
                 const boton = evento.target.closest(".boton-retirar");
                 if (!boton) return;
+
                 const datos = new FormData();
                 datos.append("id", boton.dataset.id);
-                fetch(rutaBase + "api/cambiar_estado.php", { method: "POST", body: datos })
-                    .then(function (r) { return r.json(); })
+
+                fetch(rutaBase + "api/cambiar_estado.php", {
+                    method: "POST",
+                    body: datos
+                })
+                    .then(function (r) {
+                        return r.json();
+                    })
                     .then(function (res) {
-                        if (res.ok) window.location.reload();
-                        else alert(res.mensaje || "No se pudo cambiar el estado.");
+                        if (res.ok) {
+                            window.location.reload();
+                        } else {
+                            alert(res.mensaje || "No se pudo cambiar el estado.");
+                        }
                     });
             });
+
+            renderizarTabla();
         }
+
     }
 
     cargarCatalogo().then(function () {

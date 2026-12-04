@@ -56,15 +56,15 @@ if (!empty($_FILES["imagen"]["tmp_name"])) {
 if ($id !== "") {
     $id = (int)$id;
     if ($imagen) {
-        $stmt = $conn->prepare("UPDATE menu SET nombre=?, categoria=?, ingredientes=?, precio_individual=?, precio_grande=?, precio_extragrande=?, activo=?, imagen=? WHERE id=?");
+        $stmt = $conn->prepare("UPDATE menu SET nombre=?, categoria=?, ingredientes=?, precio_chica=?, precio_grande=?, precio_extragrande=?, activo=?, imagen=? WHERE id=?");
         $stmt->bind_param("sssdddisi", $nombre, $categoria, $ingredientes, $precioIndividual, $precioGrande, $precioExtragrande, $activo, $imagen, $id);
     } else {
-        $stmt = $conn->prepare("UPDATE menu SET nombre=?, categoria=?, ingredientes=?, precio_individual=?, precio_grande=?, precio_extragrande=?, activo=? WHERE id=?");
+        $stmt = $conn->prepare("UPDATE menu SET nombre=?, categoria=?, ingredientes=?, precio_chica=?, precio_grande=?, precio_extragrande=?, activo=? WHERE id=?");
         $stmt->bind_param("sssdddii", $nombre, $categoria, $ingredientes, $precioIndividual, $precioGrande, $precioExtragrande, $activo, $id);
     }
 } else {
     $imagen = $imagen ?? "images/pizza_peperoni.png";
-    $stmt = $conn->prepare("INSERT INTO menu (nombre, categoria, ingredientes, precio_individual, precio_grande, precio_extragrande, activo, imagen) VALUES (?,?,?,?,?,?,?,?)");
+    $stmt = $conn->prepare("INSERT INTO menu (nombre, categoria, ingredientes, precio_chica, precio_grande, precio_extragrande, activo, imagen) VALUES (?,?,?,?,?,?,?,?)");
     $stmt->bind_param("sssdddis", $nombre, $categoria, $ingredientes, $precioIndividual, $precioGrande, $precioExtragrande, $activo, $imagen);
 }
 $stmt->execute();

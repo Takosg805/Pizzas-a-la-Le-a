@@ -1,5 +1,4 @@
-/* Estilos de admin/html/pedidos.html;
-    origen: styles.css. */
+
 :root {
     --allende-ink: #171715;
     --allende-bg: #F8F4EC;
@@ -11,7 +10,6 @@
     --allende-text: #26231F;
     --allende-muted: #625A52;
     --radius: 8px;
-   
 }
 
 @font-face {
@@ -20,7 +18,6 @@
     font-weight: 700;
     font-style: normal;
     font-display: swap;
-   
 }
 
 @font-face {
@@ -29,7 +26,6 @@
     font-weight: 400;
     font-style: normal;
     font-display: swap;
-   
 }
 
 @font-face {
@@ -38,101 +34,91 @@
     font-weight: 700;
     font-style: normal;
     font-display: swap;
-   
 }
 
 * {
     box-sizing: border-box;
-   
 }
 
 html {
     scroll-behavior: smooth;
     scroll-padding-top: 100px;
-   
 }
 
 body {
-    margin: 0px;
+    margin: 0;
+    min-width: 1280px;
     font-family: Roboto, Arial, sans-serif;
     background: var(--allende-bg);
     color: var(--allende-text);
     line-height: 1.5;
-   
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
     font-family: Playfair, Georgia, serif;
     line-height: 1.12;
-    margin: 0px 0px 16px;
-   
+    margin: 0 0 16px;
 }
 
 h1 {
     font-size: 56px;
-   
 }
 
 h2 {
     font-size: 36px;
-   
 }
 
 p {
-    margin: 0px 0px 16px;
+    margin: 0 0 16px;
     color: var(--allende-muted);
-   
 }
 
 a {
     color: var(--allende-red);
-   
+    touch-action: manipulation;
 }
 
 img {
     display: block;
     max-width: 100%;
-   
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
     font: inherit;
-   
-}
-
-button, a, input, select, textarea {
     -webkit-tap-highlight-color: transparent;
-   
 }
 
 button {
     cursor: pointer;
-   
+    touch-action: manipulation;
 }
 
 button:disabled {
     cursor: not-allowed;
     opacity: 0.55;
-   
 }
 
-button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
     outline: 3px solid var(--allende-red);
     outline-offset: 3px;
-   
-}
-
-button, a {
-    touch-action: manipulation;
-   
 }
 
 .small {
     font-size: 13px;
-   
 }
 
-.button, button.primary, .descargar {
+.button,
+button.primary,
+.descargar {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -140,47 +126,44 @@ button, a {
     min-height: 44px;
     border: 1px solid var(--allende-red);
     background: var(--allende-red);
-    color: rgb(255, 255, 255);
+    color: #FFFFFF;
     padding: 10px 22px;
     border-radius: 6px;
     font-weight: 700;
     text-decoration: none;
     transition: background 0.15s;
-   
 }
 
-.button:hover, button.primary:hover {
+.button:hover,
+button.primary:hover {
     background: var(--allende-hover);
     border-color: var(--allende-hover);
-   
 }
 
-.button.outline, .descargar {
+.button.outline,
+.descargar {
     background: transparent;
     color: var(--allende-red);
-   
 }
 
-.button.outline:hover, .descargar:hover {
+.button.outline:hover,
+.descargar:hover {
     background: rgb(242, 226, 218);
-   
 }
 
 .button.small {
     font-size: 13px;
     min-height: 36px;
     padding: 7px 13px;
-   
 }
 
 .text-button {
-    border: 0px;
+    border: 0;
     background: none;
     color: var(--allende-red);
     padding: 8px;
     text-decoration: underline;
     min-height: 38px;
-   
 }
 
 .actions {
@@ -188,125 +171,121 @@ button, a {
     gap: 12px;
     align-items: center;
     flex-wrap: wrap;
-   
 }
 
 .brand {
     display: flex;
     gap: 14px;
     align-items: center;
-    color: rgb(255, 255, 255);
+    color: #FFFFFF;
     text-decoration: none;
     flex-shrink: 0;
-   
 }
 
 .brand img {
     height: 78px;
     width: 78px;
     object-fit: contain;
-   
 }
 
 .brand strong {
     display: block;
     font: 700 32px Playfair, serif;
     letter-spacing: 2px;
-   
 }
 
 .brand small {
     font-size: 10px;
     letter-spacing: 3px;
     display: block;
-   
 }
 
 .card {
-    background: white;
+    background: var(--allende-paper);
     border: 1px solid var(--allende-border);
     border-radius: var(--radius);
     padding: 24px;
-   
 }
 
 .field {
     display: grid;
     gap: 6px;
     margin-bottom: 16px;
-   
 }
 
 .field label {
     font-size: 14px;
     font-weight: bold;
-   
 }
 
-.field input, .field select, .field textarea, input.control, select.control {
+.field input,
+.field select,
+.field textarea,
+input.control,
+select.control {
     width: 100%;
     padding: 11px 12px;
     min-height: 44px;
     border: 1px solid var(--allende-border);
     border-radius: 5px;
-    background: white;
+    background: #FFFFFF;
     color: var(--allende-text);
-   
+}
+
+.field input,
+.field textarea,
+.field select {
+    min-width: 0;
 }
 
 .status {
+    display: inline-block;
     font-size: 12px;
     border-radius: 5px;
     padding: 5px 9px;
     background: var(--allende-soft);
     white-space: nowrap;
-   
 }
 
 .status.pending {
     background: rgb(250, 229, 189);
     color: rgb(117, 80, 20);
-   
 }
 
 .skip-link {
     position: fixed;
     top: -100px;
     left: 10px;
-    background: white;
+    background: #FFFFFF;
     padding: 12px;
     z-index: 200;
-   
 }
 
 .skip-link:focus {
     top: 10px;
-   
 }
 
-body {
-    min-width: 1280px;
-   
-}
-
-/* Estilos de admin/html/pedidos.html;
-    origen: admin/css/admin.css. */
 .admin-layout {
     display: grid;
-    grid-template-columns: 235px minmax(0px, 1fr);
+    grid-template-columns: 235px minmax(0, 1fr);
     min-height: 100vh;
-   
+}
+
+.admin-layout > div,
+.admin-split > *,
+.form-layout > *,
+.stats > * {
+    min-width: 0;
 }
 
 .admin-sidebar {
     background: var(--allende-ink);
-    color: white;
+    color: #FFFFFF;
     padding: 20px 16px;
     position: sticky;
-    top: 0px;
+    top: 0;
     height: 100vh;
     overflow: auto;
-   
 }
 
 .admin-sidebar .brand {
@@ -314,19 +293,16 @@ body {
     flex-direction: column;
     gap: 4px;
     margin-bottom: 24px;
-   
 }
 
 .admin-sidebar .brand img {
     height: 95px;
     width: 95px;
-   
 }
 
 .admin-sidebar nav {
     display: grid;
     gap: 5px;
-   
 }
 
 .admin-sidebar nav a {
@@ -338,26 +314,23 @@ body {
     border-radius: 5px;
     font-size: 14px;
     align-items: center;
-   
 }
 
-.admin-sidebar nav a.active, .admin-sidebar nav a:hover {
+.admin-sidebar nav a.active,
+.admin-sidebar nav a:hover {
     background: var(--allende-red);
-    color: white;
-   
+    color: #FFFFFF;
 }
 
 .nav-icon {
     width: 22px;
     text-align: center;
-   
 }
 
 .admin-sidebar .nav-bottom {
     border-top: 1px solid rgb(87, 84, 77);
     margin-top: 20px;
     padding-top: 15px;
-   
 }
 
 .admin-topbar {
@@ -369,29 +342,25 @@ body {
     background: rgba(255, 255, 255, 0.6);
     border-bottom: 1px solid var(--allende-border);
     gap: 20px;
-   
 }
 
 .admin-topbar .actions {
     margin-left: auto;
-   
 }
 
 .admin-content {
     padding: 32px;
     max-width: 1600px;
     margin: auto;
-   
+    min-width: 0;
 }
 
 .admin-content h1 {
     font-size: 42px;
-   
 }
 
 .admin-content h2 {
     font-size: 28px;
-   
 }
 
 .admin-heading {
@@ -400,12 +369,10 @@ body {
     gap: 20px;
     align-items: center;
     margin-bottom: 24px;
-   
 }
 
 .admin-heading p {
-    margin: 8px 0px 0px;
-   
+    margin: 8px 0 0;
 }
 
 .toolbar {
@@ -414,23 +381,21 @@ body {
     gap: 14px;
     margin-bottom: 22px;
     flex-wrap: wrap;
-   
 }
 
 .toolbar .control {
     width: auto;
     min-width: 180px;
     flex: 1 1 0%;
-   
 }
 
 .table-wrap {
     overflow-x: auto;
     border: 1px solid var(--allende-border);
     border-radius: 8px;
-    background: white;
+    background: #FFFFFF;
     margin-bottom: 22px;
-   
+    max-width: 100%;
 }
 
 table {
@@ -438,30 +403,95 @@ table {
     border-collapse: collapse;
     text-align: left;
     font-size: 14px;
-   
 }
 
 th {
     background: var(--allende-soft);
     font-weight: bold;
-   
 }
 
-th, td {
+th,
+td {
     padding: 14px 16px;
     border-bottom: 1px solid var(--allende-border);
     vertical-align: middle;
-   
 }
 
 tbody tr:last-child td {
-    border-bottom: 0px;
-   
+    border-bottom: 0;
 }
 
 td .button {
     white-space: nowrap;
-   
+}
+
+.pedidos-lista {
+    display: grid;
+    gap: 16px;
+    width: 100%;
+}
+
+.pedido-fila {
+    display: grid;
+    grid-template-columns: 1.2fr 1.4fr 1fr 0.8fr 0.8fr 1.3fr auto;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    padding: 22px 24px;
+    background: var(--allende-paper);
+    border: 1px solid var(--allende-border);
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(23, 23, 21, 0.04);
+}
+
+.pedido-columna {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+}
+
+.pedido-columna strong {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.pedido-columna .small {
+    color: var(--allende-muted);
+    font-size: 13px;
+}
+
+.pedido-acciones {
+    justify-content: center;
+    align-items: center;
+}
+
+.pedido-fila .status {
+    display: inline-flex;
+    width: fit-content;
+}
+
+#detalle-real-pedido {
+    background: var(--allende-paper);
+    border: 1px solid var(--allende-border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 24px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+#detalle-real-pedido table {
+    background: var(--allende-paper);
+    margin: 20px 0;
+}
+
+#detalle-real-pedido h3 {
+    margin-top: 24px;
+}
+
+#detalle-real-pedido button {
+    margin-top: 12px;
 }
 
 .admin-footer {
@@ -470,30 +500,61 @@ td .button {
     padding-top: 14px;
     font-size: 12px;
     color: var(--allende-muted);
-   
 }
 
-.admin-layout > div, .admin-split > *, .form-layout > *, .stats > * {
-    min-width: 0px;
-   
+#orders-list .pedidos-lista {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+    width: 100% !important;
 }
 
-.table-wrap {
-    max-width: 100%;
-   
+#orders-list .pedido-fila {
+    display: grid !important;
+    grid-template-columns: 1.2fr 1.4fr 1fr 0.8fr 0.8fr 1.3fr auto !important;
+    align-items: center !important;
+    gap: 20px !important;
+    width: 100% !important;
+    padding: 22px 24px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #D8C8B8 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 3px 10px rgba(23, 23, 21, 0.04) !important;
 }
 
-.field input, .field textarea, .field select {
-    min-width: 0px;
-   
+#orders-list .pedido-columna {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+    min-width: 0 !important;
 }
 
-.admin-content {
-    min-width: 0px;
-   
+#orders-list .pedido-acciones {
+    align-items: center !important;
+    justify-content: center !important;
 }
 
-.admin-layout {
-    grid-template-columns: 235px minmax(0px, 1fr);
-   
+#orders-list .pedido-fila .status {
+    display: inline-flex !important;
+    width: fit-content !important;
+}
+
+#detalle-real-pedido button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 22px;
+    border: 1px solid var(--allende-red);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--allende-red);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+#detalle-real-pedido button:hover {
+    background: rgb(242, 226, 218);
 }
