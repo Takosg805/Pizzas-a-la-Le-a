@@ -655,3 +655,146 @@ body {
     min-width: 1280px;
    
 }
+
+
+.pedidos-lista {
+    display: grid;
+    gap: 16px;
+}
+
+.pedido-fila {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    align-items: center;
+    gap: 18px;
+    padding: 22px;
+    background: var(--allende-paper);
+    border: 1px solid var(--allende-border);
+    border-radius: var(--radius);
+}
+
+.pedido-columna {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+}
+
+.pedido-columna strong {
+    overflow-wrap: anywhere;
+}
+
+.pedido-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.detalle-pedido {
+    display: grid;
+    gap: 16px;
+}
+
+.detalle-pedido h2,
+.detalle-pedido h3 {
+    margin-bottom: 4px;
+}
+
+.detalle-pedido p {
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+}
+
+.detalle-pedido .control {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--allende-border);
+    border-radius: 5px;
+    background: var(--allende-paper);
+    color: var(--allende-text);
+}
+
+.detalle-pedido .form-group {
+    display: grid;
+    gap: 7px;
+}
+
+.detalle-pedido label {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+#resumen-pedidos {
+    margin: 20px 0;
+}
+
+#resumen-pedidos p {
+    margin: 8px 0;
+}
+
+#mensaje-actualizacion {
+    padding: 10px 0;
+    color: var(--allende-muted);
+    overflow-wrap: anywhere;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table-wrap th,
+.table-wrap td {
+    padding: 12px;
+    border-bottom: 1px solid var(--allende-border);
+    text-align: left;
+}
+
+@media (max-width: 900px) {
+    body {
+        min-width: 0;
+    }
+
+    .pedido-fila {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-content {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .pedido-fila {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+
+    .pedido-acciones {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pedido-acciones .button {
+        width: 100%;
+    }
+
+    .detalle-pedido {
+        padding: 16px;
+    }
+
+    .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .toolbar .control {
+        width: 100%;
+    }
+}

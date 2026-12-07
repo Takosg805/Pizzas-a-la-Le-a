@@ -614,7 +614,102 @@
         if (formulario) {
             const parametros = new URLSearchParams(window.location.search);
             const idEditar = parametros.get("id");
-            const productoEditar = obtenerCatalogo().find(function (producto) { return producto.id === idEditar; });
+            const productoEditar = obtenerCatalogo().find(function (producto) {
+                return String(producto.id) === String(idEditar);
+            });
+            
+            const botonEliminar = document.getElementById("eliminar-producto");
+            const modalEliminar = document.getElementById("modal-eliminar");
+            const mensajeEliminar = document.getElementById("modal-eliminar-mensaje");
+            const errorEliminar = document.getElementById("modal-eliminar-error");
+            const cancelarEliminar = document.getElementById("cancelar-eliminar");
+            const confirmarEliminar = document.getElementById("confirmar-eliminar");
+
+            if (productoEditar && botonEliminar) {
+                botonEliminar.hidden = false;
+            }
+
+            function abrirModalEliminar() {
+                if (!productoEditar) return;
+
+                mensajeEliminar.textContent =
+                    '¿Estás seguro de que deseas eliminar "' +
+                    productoEditar.nombre +
+                    '"? Esta acción no se puede deshacer.';
+
+                errorEliminar.textContent = "";
+                confirmarEliminar.disabled = false;
+                confirmarEliminar.textContent = "Eliminar producto";
+                modalEliminar.classList.add("abierto");
+                modalEliminar.setAttribute("aria-hidden", "false");
+                cancelarEliminar.focus();
+            }
+
+            function cerrarModalEliminar() {
+                modalEliminar.classList.remove("abierto");
+                modalEliminar.setAttribute("aria-hidden", "true");
+                errorEliminar.textContent = "";
+                botonEliminar.focus();
+            }
+
+            botonEliminar.addEventListener("click", abrirModalEliminar);
+            cancelarEliminar.addEventListener("click", cerrarModalEliminar);
+
+            modalEliminar.addEventListener("click", function (evento) {
+                if (evento.target === modalEliminar) {
+                    cerrarModalEliminar();
+                }
+            });
+
+            document.addEventListener("keydown", function (evento) {
+                if (evento.key === "Escape" && modalEliminar.classList.contains("abierto")) {
+                    cerrarModalEliminar();
+                }
+            });
+
+            confirmarEliminar.addEventListener("click", async function () {
+                if (!productoEditar) return;
+
+                confirmarEliminar.disabled = true;
+                cancelarEliminar.disabled = true;
+                confirmarEliminar.textContent = "Eliminando...";
+                errorEliminar.textContent = "";
+
+                try {
+                    const datos = new FormData();
+                    datos.append("id", productoEditar.id);
+
+                    const respuesta = await fetch(rutaBase + "api/eliminar_producto.php", {
+                        method: "POST",
+                        body: datos,
+                        credentials: "same-origin"
+                    });
+
+                    const resultado = await respuesta.json();
+
+                    if (!respuesta.ok || !resultado.ok) {
+                        errorEliminar.textContent =
+                            resultado.mensaje || "No se pudo eliminar el producto.";
+
+                        confirmarEliminar.disabled = false;
+                        cancelarEliminar.disabled = false;
+                        confirmarEliminar.textContent = "Intentar de nuevo";
+                        return;
+                    }
+
+                    window.location.href = "productos.html";
+                } catch (error) {
+                    errorEliminar.textContent = "No se pudo conectar con el servidor.";
+                    confirmarEliminar.disabled = false;
+                    cancelarEliminar.disabled = false;
+                    confirmarEliminar.textContent = "Intentar de nuevo";
+                }
+            });
+
+            cancelarEliminar.addEventListener("click", function () {
+                confirmarEliminar.disabled = false;
+                cancelarEliminar.disabled = false;
+            });
 
             if (productoEditar) {
                 document.querySelector("h1").textContent = "Editar producto";

@@ -1,7 +1,24 @@
 
 const API_PEDIDOS = "../../api/listar_pedidos.php";
+const API_ACTUALIZAR = "../../api/actualizar_pedido.php";
 
 let pedidos = [];
+
+const estadosPedido = [
+    "Pendiente",
+    "Aceptado",
+    "Preparando",
+    "En camino",
+    "Listo para recoger",
+    "Entregado",
+    "Cancelado"
+];
+
+const estadosPago = [
+    "Pendiente",
+    "Pagado",
+    "No pagado"
+];
 
 const formatoMoneda = cantidad =>
     new Intl.NumberFormat("es-MX", {
@@ -88,16 +105,19 @@ function configurarFiltros() {
     const estado = document.getElementById("order-status");
     const fecha = document.getElementById("order-date");
 
-    if (buscador) {
+    if (buscador && !buscador.dataset.configurado) {
         buscador.addEventListener("input", filtrarPedidos);
+        buscador.dataset.configurado = "true";
     }
 
-    if (estado) {
+    if (estado && !estado.dataset.configurado) {
         estado.addEventListener("change", filtrarPedidos);
+        estado.dataset.configurado = "true";
     }
 
-    if (fecha) {
+    if (fecha && !fecha.dataset.configurado) {
         fecha.addEventListener("change", filtrarPedidos);
+        fecha.dataset.configurado = "true";
     }
 }
 
@@ -112,7 +132,8 @@ function filtrarPedidos() {
     const filtrados = pedidos.filter(pedido => {
         const coincideTexto =
             String(pedido.folio || "").toLowerCase().includes(texto) ||
-            String(pedido.nombre || "").toLowerCase().includes(texto);
+            String(pedido.nombre || "").toLowerCase().includes(texto) ||
+            String(pedido.telefono || "").toLowerCase().includes(texto);
 
         const coincideEstado =
             !estado || pedido.estado === estado;
@@ -142,9 +163,11 @@ function mostrarResumen(fecha, listaFiltrada) {
         const fechas = pedidos.map(p => obtenerFechaPedido(p.fecha));
         const fechaMasReciente = fechas.sort().reverse()[0];
 
-        pedidosDelDia = pedidos.filter(
-            pedido => obtenerFechaPedido(pedido.fecha) === fechaMasReciente
-        );
+        pedidosDelDia = fechaMasReciente
+            ? pedidos.filter(
+                pedido => obtenerFechaPedido(pedido.fecha) === fechaMasReciente
+            )
+            : [];
     }
 
     const totalDia = pedidosDelDia.reduce(
@@ -215,6 +238,15 @@ function mostrarPedidos(lista) {
     `;
 }
 
+function generarOpciones(opciones, seleccionado) {
+    return opciones.map(opcion => `
+        <option value="${escapar(opcion)}"
+            ${opcion === seleccionado ? "selected" : ""}>
+            ${escapar(opcion)}
+        </option>
+    `).join("");
+}
+
 function verPedido(id) {
     const pedido = pedidos.find(
         p => Number(p.id_pedido) === Number(id)
@@ -281,14 +313,39 @@ function verPedido(id) {
             <h3>Total: ${formatoMoneda(pedido.total)}</h3>
 
             <p><strong>Método de pago:</strong> ${escapar(pedido.metodo_pago)}</p>
-            <p><strong>Estado del pago:</strong> ${escapar(pedido.estado_pago)}</p>
-            <p><strong>Estado del pedido:</strong> ${escapar(pedido.estado)}</p>
             <p><strong>Fecha:</strong> ${escapar(pedido.fecha)}</p>
 
-            <button class="button outline" type="button"
-                onclick="document.getElementById('detalle-real-pedido').remove()">
-                Cerrar detalles
-            </button>
+            <div class="form-group">
+                <label for="estado-pedido-${Number(pedido.id_pedido)}">
+                    Estado del pedido
+                </label>
+                <select id="estado-pedido-${Number(pedido.id_pedido)}" class="control">
+                    ${generarOpciones(estadosPedido, pedido.estado)}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="estado-pago-${Number(pedido.id_pedido)}">
+                    Estado del pago
+                </label>
+                <select id="estado-pago-${Number(pedido.id_pedido)}" class="control">
+                    ${generarOpciones(estadosPago, pedido.estado_pago)}
+                </select>
+            </div>
+
+            <div class="pedido-acciones">
+                <button class="button" type="button"
+                    onclick="guardarCambiosPedido(${Number(pedido.id_pedido)})">
+                    Guardar cambios
+                </button>
+
+                <button class="button outline" type="button"
+                    onclick="document.getElementById('detalle-real-pedido').remove()">
+                    Cerrar detalles
+                </button>
+            </div>
+
+            <p id="mensaje-actualizacion"></p>
         </div>
     `;
 
@@ -296,6 +353,50 @@ function verPedido(id) {
         behavior: "smooth",
         block: "start"
     });
+}
+
+async function guardarCambiosPedido(id) {
+    const estado = document.getElementById(`estado-pedido-${id}`).value;
+    const estadoPago = document.getElementById(`estado-pago-${id}`).value;
+    const mensaje = document.getElementById("mensaje-actualizacion");
+
+    mensaje.textContent = "Guardando cambios...";
+
+    try {
+        const respuesta = await fetch(API_ACTUALIZAR, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                id_pedido: id,
+                estado: estado,
+                estado_pago: estadoPago
+            })
+        });
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok || !datos.ok) {
+            throw new Error(datos.mensaje || "No se pudieron guardar los cambios.");
+        }
+
+        mensaje.textContent = "Cambios guardados correctamente.";
+
+        await cargarPedidos();
+
+        const pedidoActualizado = pedidos.find(
+            pedido => Number(pedido.id_pedido) === Number(id)
+        );
+
+        if (pedidoActualizado) {
+            verPedido(id);
+        }
+
+    } catch (error) {
+        mensaje.textContent = error.message;
+    }
 }
 
 document.addEventListener("DOMContentLoaded", cargarPedidos);
