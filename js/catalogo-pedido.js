@@ -109,9 +109,9 @@
         return rutaBase + "images/pizza_peperoni.png";
     }
 
-    function descargarPdfPizzas() {
-        const pizzas = obtenerCatalogo().filter(function (producto) {
-            return producto.categoria === "Pizzas" && producto.activo !== "Retirado";
+    function descargarPdfMenu() {
+        const productos = obtenerCatalogo().filter(function (producto) {
+            return producto.activo !== "Retirado";
         });
 
         if (!window.jspdf || !window.jspdf.jsPDF) {
@@ -119,10 +119,15 @@
             return;
         }
 
-        const documento = new window.jspdf.jsPDF({ orientation: "portrait", unit: "pt", format: "letter" });
+        const documento = new window.jspdf.jsPDF({
+            orientation: "portrait",
+            unit: "pt",
+            format: "letter"
+        });
+
         documento.setProperties({
-            title: "Menú de pizzas - Pizzas a la leña Allende",
-            subject: "Catálogo de pizzas disponibles",
+            title: "Menú completo - Pizzas a la leña Allende",
+            subject: "Catálogo completo de productos disponibles",
             author: "Pizzas a la leña Allende"
         });
 
@@ -137,36 +142,44 @@
             documento.text("PIZZAS A LA LEÑA ALLENDE", 40, 48);
             documento.setFont("helvetica", "normal");
             documento.setFontSize(11);
-            documento.text("MENÚ DE PIZZAS", 40, 72);
+            documento.text("MENÚ COMPLETO", 40, 72);
             documento.setTextColor(98, 90, 82);
             documento.setFontSize(9);
             documento.text("Página " + numeroPagina, 532, 742);
         }
 
         function cargarImagen(url) {
-            return fetch(url).then(function (respuesta) {
-                if (!respuesta.ok) throw new Error("Imagen no disponible");
-                return respuesta.blob();
-            }).then(function (blob) {
-                return new Promise(function (resolver, rechazar) {
-                    const lector = new FileReader();
-                    lector.onload = function () { resolver(lector.result); };
-                    lector.onerror = rechazar;
-                    lector.readAsDataURL(blob);
+            return fetch(url)
+                .then(function (respuesta) {
+                    if (!respuesta.ok) throw new Error("Imagen no disponible");
+                    return respuesta.blob();
+                })
+                .then(function (blob) {
+                    return new Promise(function (resolver, rechazar) {
+                        const lector = new FileReader();
+                        lector.onload = function () {
+                            resolver(lector.result);
+                        };
+                        lector.onerror = rechazar;
+                        lector.readAsDataURL(blob);
+                    });
+                })
+                .catch(function () {
+                    return null;
                 });
-            }).catch(function () { return null; });
         }
 
         async function generarPdf() {
-            if (pizzas.length === 0) {
+            if (productos.length === 0) {
                 dibujarEncabezado(1);
                 documento.setTextColor(184, 59, 43);
                 documento.setFont("helvetica", "bold");
                 documento.setFontSize(16);
-                documento.text("No hay pizzas disponibles", 40, 160);
+                documento.text("No hay productos disponibles", 40, 160);
             } else {
                 let numeroPagina = 1;
-                for (let indice = 0; indice < pizzas.length; indice++) {
+
+                for (let indice = 0; indice < productos.length; indice++) {
                     if (indice === 0) {
                         dibujarEncabezado(numeroPagina);
                     } else if (indice % 3 === 0) {
@@ -177,61 +190,100 @@
 
                     const posicionTarjeta = indice % 3;
                     const yTarjeta = 132 + posicionTarjeta * 190;
-                    const pizza = pizzas[indice];
-                    const tamanos = tamanosDeProducto(pizza);
+                    const producto = productos[indice];
+                    const tamanos = tamanosDeProducto(producto);
 
                     documento.setDrawColor(216, 200, 184);
                     documento.setFillColor(255, 255, 255);
                     documento.roundedRect(40, yTarjeta, 532, 172, 8, 8, "FD");
+
                     documento.setFillColor(184, 59, 43);
                     documento.rect(40, yTarjeta, 8, 172, "F");
 
-                    const imagen = await cargarImagen(pizza.imagen && pizza.imagen.startsWith("data:")
-                        ? pizza.imagen
-                        : (pizza.imagen ? new URL(pizza.imagen, window.location.href).href : new URL("images/pizza_peperoni.png", window.location.href).href));
+                    const imagen = await cargarImagen(
+                        producto.imagen && producto.imagen.startsWith("data:")
+                            ? producto.imagen
+                            : producto.imagen
+                                ? new URL(producto.imagen, window.location.href).href
+                                : new URL("images/pizza_peperoni.png", window.location.href).href
+                    );
+
                     if (imagen) {
                         try {
-                            documento.addImage(imagen, "PNG", 58, yTarjeta + 16, 140, 140, undefined, "FAST");
+                            documento.addImage(
+                                imagen,
+                                "PNG",
+                                58,
+                                yTarjeta + 16,
+                                140,
+                                140,
+                                undefined,
+                                "FAST"
+                            );
                         } catch (error) {
                             documento.setFillColor(234, 227, 216);
                             documento.rect(58, yTarjeta + 16, 140, 140, "F");
                         }
                     }
 
-                    documento.setTextColor(38, 35, 31);
+                    documento.setTextColor(184, 59, 43);
                     documento.setFont("helvetica", "bold");
-                    documento.setFontSize(17);
-                    documento.text(pizza.nombre, 218, yTarjeta + 34);
+                    documento.setFontSize(9);
+                    documento.text(producto.categoria.toUpperCase(), 218, yTarjeta + 20);
 
-                    if (tamanos.length === 1) {
-                        documento.setTextColor(184, 59, 43);
-                        documento.setFontSize(15);
-                        documento.text(convertirDineroImporte(tamanos[0].precio), 550, yTarjeta + 34, { align: "right" });
-                    }
+                    documento.setTextColor(38, 35, 31);
+                    documento.setFontSize(17);
+                    documento.text(producto.nombre, 218, yTarjeta + 40);
 
                     documento.setTextColor(98, 90, 82);
                     documento.setFont("helvetica", "normal");
                     documento.setFontSize(10);
-                    const lineasIngredientes = documento.splitTextToSize(pizza.ingredientes, 336);
-                    documento.text(lineasIngredientes.slice(0, tamanos.length > 1 ? 4 : 5), 218, yTarjeta + 58);
 
-                    if (tamanos.length > 1) {
-                        documento.setTextColor(184, 59, 43);
-                        documento.setFont("helvetica", "bold");
-                        documento.setFontSize(10);
-                        const lineaPrecios = tamanos.map(function (tamano) {
-                            return tamano.etiqueta + " " + convertirDineroImporte(tamano.precio);
-                        }).join("  |  ");
-                        documento.text(lineaPrecios, 218, yTarjeta + 122);
-                    }
+                    const lineasIngredientes = documento.splitTextToSize(
+                        producto.ingredientes || "",
+                        336
+                    );
+
+                    documento.text(
+                        lineasIngredientes.slice(0, tamanos.length > 1 ? 3 : 4),
+                        218,
+                        yTarjeta + 62
+                    );
 
                     documento.setTextColor(184, 59, 43);
                     documento.setFont("helvetica", "bold");
+                    documento.setFontSize(11);
+
+                    if (tamanos.length === 1) {
+                        documento.text(
+                            convertirDineroImporte(tamanos[0].precio),
+                            218,
+                            yTarjeta + 132
+                        );
+                    } else {
+                        const lineaPrecios = tamanos.map(function (tamano) {
+                            return tamano.etiqueta + ": " +
+                                convertirDineroImporte(tamano.precio);
+                        });
+
+                        documento.text(
+                            documento.splitTextToSize(lineaPrecios.join(" | "), 336),
+                            218,
+                            yTarjeta + 120
+                        );
+                    }
+
+                    documento.setTextColor(98, 90, 82);
                     documento.setFontSize(9);
-                    documento.text("PIZZAS A LA LEÑA ALLENDE", 218, yTarjeta + 142);
+                    documento.text(
+                        "PIZZAS A LA LEÑA ALLENDE",
+                        218,
+                        yTarjeta + 150
+                    );
                 }
             }
-            documento.save("menu-pizzas-allende.pdf");
+
+            documento.save("menu-completo-allende.pdf");
         }
 
         generarPdf();
@@ -334,7 +386,7 @@
 
         renderizarCategoria(categoriaActiva);
         const botonPdf = document.getElementById("download-menu");
-        if (botonPdf) botonPdf.addEventListener("click", descargarPdfPizzas);
+        if (botonPdf) botonPdf.addEventListener("click", descargarPdfMenu);
     }
 
     function mostrarPedido() {
@@ -617,7 +669,7 @@
             const productoEditar = obtenerCatalogo().find(function (producto) {
                 return String(producto.id) === String(idEditar);
             });
-            
+
             const botonEliminar = document.getElementById("eliminar-producto");
             const modalEliminar = document.getElementById("modal-eliminar");
             const mensajeEliminar = document.getElementById("modal-eliminar-mensaje");
@@ -723,17 +775,82 @@
                 document.getElementById("product-preview").src = rutaImagen(productoEditar);
             }
 
-            function actualizarCamposTamano() {
-                const esPizza = document.getElementById("categoria").value === "Pizzas";
-                document.getElementById("campo-precio-grande").style.display = esPizza ? "" : "none";
-                document.getElementById("campo-precio-extragrande").style.display = esPizza ? "" : "none";
-                document.getElementById("nota-tamanos").style.display = esPizza ? "" : "none";
-                document.getElementById("etiqueta-precio").textContent = esPizza ? "Precio Individual (MXN)" : "Precio (MXN)";
-                if (!esPizza) {
-                    document.getElementById("precio-grande").value = "";
-                    document.getElementById("precio-extragrande").value = "";
+            const categoria = document.getElementById("categoria");
+            const campoPrecioGrande = document.getElementById("campo-precio-grande");
+            const campoPrecioExtragrande = document.getElementById("campo-precio-extragrande");
+            const notaTamanos = document.getElementById("nota-tamanos");
+            const etiquetaPrecio = document.getElementById("etiqueta-precio");
+            const precioGrande = document.getElementById("precio-grande");
+            const precioExtragrande = document.getElementById("precio-extragrande");
+            const campoImagen = document.getElementById("imagen");
+            const vistaPrevia = document.getElementById("product-preview");
+
+            function actualizarCamposTamano(limpiarPrecios = false) {
+                const esPizza = categoria.value === "Pizzas";
+
+                campoPrecioGrande.hidden = !esPizza;
+                campoPrecioExtragrande.hidden = !esPizza;
+                notaTamanos.hidden = !esPizza;
+
+                etiquetaPrecio.textContent = esPizza
+                    ? "Precio Individual (MXN)"
+                    : "Precio (MXN)";
+
+                precioGrande.disabled = !esPizza;
+                precioExtragrande.disabled = !esPizza;
+
+                if (!esPizza && limpiarPrecios) {
+                    precioGrande.value = "";
+                    precioExtragrande.value = "";
                 }
             }
+
+            categoria.addEventListener("change", function () {
+                actualizarCamposTamano(true);
+            });
+
+            actualizarCamposTamano(false);
+
+            campoImagen.addEventListener("change", function () {
+                const archivo = campoImagen.files[0];
+
+                if (!archivo) return;
+
+                const tiposPermitidos = [
+                    "image/jpeg",
+                    "image/png",
+                    "image/webp"
+                ];
+
+                if (!tiposPermitidos.includes(archivo.type)) {
+                    campoImagen.value = "";
+                    document.getElementById("product-form-error").textContent =
+                        "Selecciona una imagen JPG, PNG o WebP.";
+                    return;
+                }
+
+                if (archivo.size > 1048576) {
+                    campoImagen.value = "";
+                    document.getElementById("product-form-error").textContent =
+                        "La imagen no debe pesar más de 1 MB.";
+                    return;
+                }
+
+                document.getElementById("product-form-error").textContent = "";
+
+                const lector = new FileReader();
+
+                lector.onload = function () {
+                    vistaPrevia.src = lector.result;
+                };
+
+                lector.onerror = function () {
+                    document.getElementById("product-form-error").textContent =
+                        "No se pudo cargar la vista previa de la imagen.";
+                };
+
+                lector.readAsDataURL(archivo);
+            });
             document.getElementById("categoria").addEventListener("change", actualizarCamposTamano);
             actualizarCamposTamano();
 
