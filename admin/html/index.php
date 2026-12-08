@@ -34,6 +34,8 @@ require_once "../proteger.php";
                     <span class="nav-icon" aria-hidden="true">◫</span>Productos</a>
                 <a href="pedidos.php" class="">
                     <span class="nav-icon" aria-hidden="true">▤</span>Pedidos</a>
+                <a href="promociones.php" class="" aria-current="page">
+                        <span class="nav-icon" aria-hidden="true">◇</span>Promociones</a>
                 <a href="contenido.php" class="">
                     <span class="nav-icon" aria-hidden="true">▣</span>Contenido del sitio</a>
                 <div class="nav-bottom">
