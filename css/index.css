@@ -399,7 +399,7 @@ body.menu-open {
     min-height: 470px;
     display: flex;
     align-items: center;
-    background: linear-gradient(90deg, rgb(248, 244, 236) 2%, rgba(248, 244, 236, 0.95) 30%, rgba(248, 244, 236, 0.5) 48%, transparent 70%), url("../images/pizza_peperoni.png") 70% 50% / cover;
+    background: linear-gradient(90deg, rgb(248, 244, 236) 2%, rgba(248, 244, 236, 0.95) 30%, rgba(248, 244, 236, 0.5) 48%, transparent 70%), url("../images/pizza_eslogan.webp") 70% 50% / cover;
 }
 
 .hero-copy {
@@ -611,4 +611,89 @@ body.menu-open {
 
 .skip-link:focus {
     top: 10px;
+}
+
+
+
+.promociones-publicas {
+    padding: 50px 0;
+}
+
+.promociones-publicas > .container,
+.promociones-publicas .container {
+    width: 1160px;
+    max-width: calc(100% - 40px);
+    margin-inline: auto;
+}
+
+.promociones-grid,
+#promociones-lista {
+    width: 1160px;
+    max-width: calc(100% - 40px);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+
+.promocion-publica {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid var(--allende-border);
+    border-radius: var(--radius);
+    background: var(--allende-paper);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.promocion-publica:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.10);
+}
+
+.promocion-publica img {
+    display: block;
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    object-position: center;
+}
+
+.promocion-info {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.promocion-info h3 {
+    margin-bottom: 8px;
+    font-size: 24px;
+    color: var(--allende-text);
+}
+
+.promocion-info p {
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+@media (max-width: 900px) {
+    .promociones-grid,
+    #promociones-lista {
+        width: auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .promociones-grid,
+    #promociones-lista {
+        max-width: calc(100% - 32px);
+        grid-template-columns: 1fr;
+    }
 }
