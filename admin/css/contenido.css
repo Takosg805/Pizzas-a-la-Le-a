@@ -459,3 +459,13 @@ body {
     grid-template-columns: 235px minmax(0px, 1fr);
    
 }
+
+#content-error {
+    color: #b83b2b;
+}
+
+#gallery-editor {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}

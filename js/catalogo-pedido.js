@@ -2,11 +2,27 @@
     "use strict";
 
     const clavePedido = "pedidoAllende";
-    const claveConfiguracion = "configuracionAllende";
 
     // En las páginas de /admin/ las rutas deben subir dos niveles.
     const rutaBase = window.location.pathname.includes("/admin/") ? "../../" : "";
     let catalogoCache = [];
+    let configuracionPedido = {
+        whatsappVendedor: "",
+        bancoTransferencia: "",
+        clabeTransferencia: ""
+    };
+
+    async function cargarConfiguracionPedido() {
+        const respuesta = await fetch(rutaBase + "api/configuracion-pedido.php");
+        const datos = await respuesta.json();
+        if (!respuesta.ok) throw new Error(datos.error || "No se pudo cargar la configuración");
+        configuracionPedido = {
+            whatsappVendedor: datos.whatsapp || "",
+            bancoTransferencia: datos.banco || "",
+            clabeTransferencia: datos.clabe || ""
+        };
+        return configuracionPedido;
+    }
 
     function cargarCatalogo() {
         return fetch(rutaBase + "api/menu.php")
@@ -33,24 +49,6 @@
 
     function guardarPedido(pedido) {
         localStorage.setItem(clavePedido, JSON.stringify(pedido));
-    }
-
-    function obtenerConfiguracion() {
-        try {
-            const configuracionGuardada = JSON.parse(localStorage.getItem(claveConfiguracion));
-            if (configuracionGuardada) return configuracionGuardada;
-        } catch (error) {
-            // Se conservarán los valores públicos por defecto si el almacenamiento no es válido.
-        }
-        return {
-            whatsappVendedor: "7861249043",
-            bancoTransferencia: "Por configurar",
-            clabeTransferencia: ""
-        };
-    }
-
-    function guardarConfiguracion(configuracion) {
-        localStorage.setItem(claveConfiguracion, JSON.stringify(configuracion));
     }
 
     function convertirDineroImporte(valor) {
@@ -455,11 +453,17 @@
                 if (!datosTransferencia || !seleccion) return;
                 datosTransferencia.hidden = seleccion.value !== "Transferencia";
                 if (seleccion.value === "Transferencia") {
-                    const configuracion = obtenerConfiguracion();
-                    document.getElementById("banco-transferencia").textContent =
-                        configuracion.bancoTransferencia || "Por configurar";
-                    document.getElementById("clabe-transferencia").textContent =
-                        configuracion.clabeTransferencia || "Por configurar";
+                    cargarConfiguracionPedido()
+                        .then(function (configuracion) {
+                            document.getElementById("banco-transferencia").textContent =
+                                configuracion.bancoTransferencia || "Por configurar";
+                            document.getElementById("clabe-transferencia").textContent =
+                                configuracion.clabeTransferencia || "Por configurar";
+                        })
+                        .catch(function () {
+                            document.getElementById("banco-transferencia").textContent = "No disponible";
+                            document.getElementById("clabe-transferencia").textContent = "No disponible";
+                        });
                 }
             }
 
@@ -523,6 +527,7 @@
                 };
 
                 try {
+                    await cargarConfiguracionPedido();
 
                     const respuesta = await fetch(rutaBase + "api/crear_pedido.php", {
                         method: "POST",
@@ -539,7 +544,7 @@
                         return;
                     }
 
-                    const configuracion = obtenerConfiguracion();
+                    const configuracion = configuracionPedido;
 
                     const total = resultado.total;
                     const folio = resultado.folio;
@@ -583,8 +588,13 @@
                     mensaje += "\n*Total: " + convertirDineroImporte(total) + "*";
 
                     const numeroVendedor = String(
-                        configuracion.whatsappVendedor || "7861249043"
+                        configuracion.whatsappVendedor || ""
                     ).replace(/\D/g, "");
+
+                    if (!numeroVendedor) {
+                        error.textContent = "No hay un WhatsApp de vendedor configurado.";
+                        return;
+                    }
 
                     const numeroWhatsApp = numeroVendedor.length === 10
                         ? "52" + numeroVendedor
@@ -628,37 +638,6 @@
         }
 
         renderizarPedido();
-    }
-
-    function administrarConfiguracion() {
-        const formularioConfiguracion = document.getElementById("content-form");
-        if (!formularioConfiguracion) return;
-
-        const campoWhatsapp = document.getElementById("whatsapp-vendedor");
-        if (!campoWhatsapp) return;
-        const configuracion = obtenerConfiguracion();
-        campoWhatsapp.value = configuracion.whatsappVendedor || "7861249043";
-        const campoBanco = document.getElementById("banco-transferencia");
-        const campoClabe = document.getElementById("clabe-transferencia");
-        if (campoBanco) campoBanco.value = configuracion.bancoTransferencia || "Por configurar";
-        if (campoClabe) campoClabe.value = configuracion.clabeTransferencia || "";
-
-        formularioConfiguracion.addEventListener("submit", function (evento) {
-            evento.preventDefault();
-            const numeroWhatsapp = campoWhatsapp.value.trim();
-            if (!numeroWhatsapp) {
-                const mensajeError = document.getElementById("content-error");
-                if (mensajeError) mensajeError.textContent = "Ingresa el WhatsApp del vendedor.";
-                return;
-            }
-            guardarConfiguracion({
-                whatsappVendedor: numeroWhatsapp.replace(/\D/g, ""),
-                bancoTransferencia: campoBanco ? campoBanco.value.trim() : "Por configurar",
-                clabeTransferencia: campoClabe ? campoClabe.value.trim().replace(/\D/g, "") : ""
-            });
-            const mensajeError = document.getElementById("content-error");
-            if (mensajeError) mensajeError.textContent = "Configuración guardada correctamente.";
-        });
     }
 
     function administrarCatalogo() {
@@ -1003,7 +982,6 @@
     cargarCatalogo().then(function () {
         mostrarCatalogoPublico();
         mostrarPedido();
-        administrarConfiguracion();
         administrarCatalogo();
     });
 })();
