@@ -150,6 +150,7 @@ require_once "../proteger.php";
         </div>
         <script src="../../js/catalogo-pedido.js"></script>
         <script src="../../js/logout.js"></script>
+        <script src="../../js/contenido-admin.js"></script>
     </div>
 </body>
 
