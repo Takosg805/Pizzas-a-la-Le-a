@@ -58,7 +58,7 @@ require_once "../proteger.php";
                         <h1>Panel de administración</h1>
                         <p>Gestiona el contenido y prueba el recorrido del negocio.</p>
                     </div>
-                    <a class="button" href="producto-formulario.html">+ Agregar producto</a>
+                    <a class="button" href="producto-formulario.php">+ Agregar producto</a>
                 </div>
                 <div id="dashboard-stats" class="stats">
                     <div class="stat">

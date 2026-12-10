@@ -58,7 +58,7 @@ require_once "../proteger.php";
                         <h1>Registrar producto</h1>
                         <p>El mismo formulario se utiliza para agregar y editar.</p>
                     </div>
-                    <a class="button outline" href="productos.html">← Volver a productos</a>
+                    <a class="button outline" href="productos.php">← Volver a productos</a>
                 </div>
                 <form id="product-form" class="card">
                     <div class="form-layout">
@@ -122,7 +122,7 @@ require_once "../proteger.php";
                             <p id="product-form-error" class="form-error" role="alert"></p>
                             <div class="actions">
                                 <button class="button" type="submit">Guardar producto</button>
-                                <a class="button ghost" href="productos.html">Cancelar</a>
+                                <a class="button ghost" href="productos.php">Cancelar</a>
                                 <button class="button danger" type="button" id="eliminar-producto" hidden>Eliminar
                                     producto</button>
                             </div>

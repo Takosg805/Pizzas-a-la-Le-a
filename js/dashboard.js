@@ -71,7 +71,7 @@
                         </span>
                     </td>
                     <td>
-                        <a class="button outline small" href="pedidos.html">
+                        <a class="button outline small" href="pedidos.php">
                             Ver pedidos →
                         </a>
                     </td>

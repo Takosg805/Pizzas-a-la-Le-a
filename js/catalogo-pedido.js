@@ -728,7 +728,7 @@
                         return;
                     }
 
-                    window.location.href = "productos.html";
+                    window.location.href = "productos.php";
                 } catch (error) {
                     errorEliminar.textContent = "No se pudo conectar con el servidor.";
                     confirmarEliminar.disabled = false;
@@ -878,7 +878,7 @@
                 fetch(rutaBase + "api/guardar_producto.php", { method: "POST", body: datos })
                     .then(function (r) { return r.json(); })
                     .then(function (res) {
-                        if (res.ok) window.location.href = "productos.html";
+                        if (res.ok) window.location.href = "productos.php";
                         else error.textContent = res.mensaje || "No se pudo guardar.";
                     })
                     .catch(function () { error.textContent = "No se pudo conectar con el servidor."; });
@@ -936,7 +936,7 @@
                         escaparHtml(producto.activo) + '</span></td>' +
 
                         '<td><div class="actions">' +
-                        '<a class="button outline small" href="producto-formulario.html?id=' +
+                        '<a class="button outline small" href="producto-formulario.php?id=' +
                         encodeURIComponent(producto.id) + '">Editar</a>' +
 
                         '<button class="button ghost small boton-retirar" type="button" data-id="' +

@@ -58,7 +58,7 @@ require_once "../proteger.php";
                         <h1>Productos</h1>
                         <p>Administra el catálogo de pizzas, pastas y lasaña.</p>
                     </div>
-                    <a class="button" href="producto-formulario.html">+ Nuevo producto</a>
+                    <a class="button" href="producto-formulario.php">+ Nuevo producto</a>
                 </div>
                 <div class="toolbar">
                     <input class="control" id="product-search" type="search" aria-label="Buscar producto"
@@ -107,7 +107,7 @@ require_once "../proteger.php";
                                     </td>
                                     <td>
                                         <div class="actions">
-                                            <a class="button outline small" href="producto-formulario.html">Editar</a>
+                                            <a class="button outline small" href="producto-formulario.php">Editar</a>
                                             <button class="button ghost small">Retirar</button>
                                         </div>
                                     </td>
@@ -131,7 +131,7 @@ require_once "../proteger.php";
                                     </td>
                                     <td>
                                         <div class="actions">
-                                            <a class="button outline small" href="producto-formulario.html">Editar</a>
+                                            <a class="button outline small" href="producto-formulario.php">Editar</a>
                                             <button class="button ghost small">Retirar</button>
                                         </div>
                                     </td>
@@ -157,7 +157,7 @@ require_once "../proteger.php";
                                     </td>
                                     <td>
                                         <div class="actions">
-                                            <a class="button outline small" href="producto-formulario.html">Editar</a>
+                                            <a class="button outline small" href="producto-formulario.php">Editar</a>
                                             <button class="button ghost small">Retirar</button>
                                         </div>
                                     </td>
