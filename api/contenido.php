@@ -121,6 +121,22 @@ $stmt->bind_param(
     $direccion, $telefono, $whatsapp, $banco, $clabe, $horarios,
     $facebook, $instagram, $historia, $mision, $vision, $galeriaJson
 );
-$stmt->execute();
+try {
+    $stmt->execute();
+} catch (mysqli_sql_exception $e) {
+    responder(["error" => "Error al guardar contenido: " . $e->getMessage()], 500);
+}
 
-responder(["success" => true, "mensaje" => "Contenido actualizado correctamente", "galeria" => $galeria]);
+if ($stmt->affected_rows === 0) {
+    $verificacion = $conn->query("SELECT id FROM contenido_sitio WHERE id = 1");
+
+    if (!$verificacion->fetch_assoc()) {
+        responder(["error" => "No existe el registro de contenido con id 1"], 404);
+    }
+}
+
+responder([
+    "success" => true,
+    "mensaje" => "Contenido actualizado correctamente",
+    "galeria" => $galeria
+]);
